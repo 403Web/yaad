@@ -41,7 +41,7 @@ body {
     color: var(--ink);
     font-family: 'unixel', Tahoma, sans-serif;
     line-height: 1.8;
-    height: 100vh;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -108,9 +108,8 @@ body {
 }
 
 .coffee-pic{
-    padding: 30px;
     bottom: 80%;
-    right: 0;
+    right: 3%;
 }
 
 .coffee-img{
@@ -120,8 +119,7 @@ body {
 .footer{
     background-color: var(--red); 
     width: 100%;
-    padding: 20px 20px 0;
-    height: 50vh;
+    padding: 20px;
 }
 
 
@@ -135,18 +133,93 @@ body {
     margin-left: -18px;
 }
 
+
+.login-txt{
+    color: var(--red);
+}
+
 .button-cont{
     width: 25%;
 }
-@media (max-width: 575.98px) {
+
+
+/* xxsmall */
+@media (max-width: 1199.98px) {
+    .main-img{
+    height: auto;
+    width: 75%;
+    }
+    .body{
+        overflow: hidden;
+    }
+}
+
+@media (max-width: 991.98px) {
     .button-cont{
-        width: 75%;
+        width: 50%;
     }
     .logo-dis{
         margin-bottom: 0;
     }
     .logo-text{
         margin-bottom: 0;
+    }
+
+
+
+    .main-img{
+    height: auto;
+    width: 90%;
+    }
+}
+
+@media (max-width: 767.98px) {
+    body{
+        height: auto!important;
+    }
+
+    .button-cont{
+        width: 60%;
+    }
+    .logo-dis{
+        margin-bottom: 0;
+    }
+    .logo-text{
+        margin-bottom: 0;
+    }
+
+    .main-img{
+    height: auto;
+    width: 90%;
+    }
+    .timer{
+    font-size: 50px;
+    margin-bottom: -20px;
+    }
+    .botton-cont{
+        width: 100%;
+    }
+
+    .sec-timer{
+    font-size: 40px;
+    margin-left: -7px;
+}
+}
+
+@media (max-width: 575.98px) {
+    .button-cont{
+        width:75%!important;
+    }
+    .logo-dis{
+        margin-bottom: 0;
+    }
+    .logo-text{
+        margin-bottom: 0;
+    }
+
+    .btns{
+        max-height: 44px;
+        font-size: 12px;
     }
 
 
@@ -166,93 +239,24 @@ body {
     margin-bottom: -20px;
 }
 
-.sec-timer{
-    font-size: 40px;
-    margin-left: -7px;
-}
-
-    .main-img{
-    height: auto;
-    width: 90%;
-    }
-    .footer{
-        position: fixed;
-        top: 78%;
-        height: 50vh;
-        width: 100%;
-    }
-}
-
-@media (max-width: 767.98px) {
-    .button-cont{
-        width: 60%;
-    }
-    .logo-dis{
-        margin-bottom: 0;
-    }
-    .logo-text{
-        margin-bottom: 0;
+    .sec-timer{
+        font-size: 40px;
+        margin-left: -7px;
     }
 
     .main-img{
     height: auto;
     width: 90%;
     }
+
     .footer{
         position: fixed;
-        top: 50vh;
-        height: 50vh;
+        top: 80vh;
     }
-    .timer{
-    font-size: 50px;
-    margin-bottom: -20px;
-    }
-    .botton-cont{
-        width: 100%;
-    }
-}
 
-.sec-timer{
-    font-size: 40px;
-    margin-left: -7px;
 }
 
 
-@media (max-width: 991.98px) {
-    .button-cont{
-        width: 50%;
-    }
-    .logo-dis{
-        margin-bottom: 0;
-    }
-    .logo-text{
-        margin-bottom: 0;
-    }
 
 
 
-    .main-img{
-    height: auto;
-    width: 90%;
-    }
-    .footer{
-        position: fixed;
-        top: 80%;
-        height: 50vh;
-    }
-}
-
-@media (max-width: 1199.98px) {
-    .main-img{
-    height: auto;
-    width: 75%;
-    }
-    .body{
-        overflow: hidden;
-    }
-    .footer{
-        position: fixed;
-        top: 87%;
-        height: 50vh;
-    }
-}
