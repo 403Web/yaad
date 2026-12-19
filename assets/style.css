@@ -576,23 +576,12 @@ h1 {
     height: auto;
     width: 90%;
     }
-    .footer{
-        position: fixed;
-        top: 78%;
-        height: 50vh;
-        width: 100%;
-    }
 }
 
 @media (max-width: 767.98px) {
     .main-img{
     height: auto;
     width: 90%;
-    }
-    .footer{
-        position: fixed;
-        top: 50vh;
-        height: 50vh;
     }
     .timer{
     font-size: 50px;
@@ -610,11 +599,6 @@ h1 {
     height: auto;
     width: 90%;
     }
-    .footer{
-        position: fixed;
-        top: 80%;
-        height: 50vh;
-    }
 }
 
 @media (max-width: 1199.98px) {
@@ -625,21 +609,21 @@ h1 {
     .body{
         overflow: hidden;
     }
-    .footer{
-        position: fixed;
-        top: 87%;
-        height: 50vh;
-    }
 }
 
 
 /* ---- fixes ---- */
 [hidden]{display:none!important}
-.img-wrap{position:relative;flex:none;height:80vh;aspect-ratio:3/2}
+.img-wrap{position:relative;flex:none;width:min(100%,120vh);height:auto;aspect-ratio:3/2}
 .img-wrap>.main-img{display:block;width:100%!important;height:100%!important;image-rendering:pixelated;user-select:none;-webkit-user-drag:none}
-@media (max-width:1199.98px){.img-wrap{width:90%;height:auto}}
+@media (max-width:1199.98px){.img-wrap{width:90%}}
 .layer{pointer-events:none}
 .btns:disabled{opacity:.5;cursor:not-allowed}
 .pane textarea.bad,.pane input.bad{border-color:#9b1c1c}
 
 .pane input[readonly]{opacity:.55;cursor:not-allowed}
+
+/* ---- sticky footer: normal flow, sits at the bottom of the page or the viewport, whichever is lower ---- */
+body{min-height:100vh;min-height:100dvh}
+.footer-gap{flex:1 0 28px}
+.footer{position:static;flex:none;margin-top:0!important;height:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
