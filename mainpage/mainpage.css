@@ -249,10 +249,6 @@ body {
     width: 90%;
     }
 
-    .footer{
-        position: fixed;
-        top: 80vh;
-    }
 
 }
 
@@ -260,3 +256,8 @@ body {
 
 
 
+
+/* ---- sticky footer: normal flow, at the bottom of the page or the viewport, whichever is lower ---- */
+body{min-height:100vh;min-height:100dvh}
+.footer-gap{flex:1 0 28px}
+.footer{position:static;flex:none;margin-top:0!important;height:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
