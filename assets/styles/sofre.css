@@ -13,6 +13,7 @@
 @font-face {
     font-family: 'unixel';
     src: url(../fonts/unixel-Regular.ttf);
+    font-display: swap;
 }
 
 @media (prefers-color-scheme:dark) {
@@ -506,21 +507,8 @@ h1 {
     border-color: #4b1410
 }
 
-.footer{
-    background-color: var(--red); 
-    width: 100%;
-    padding: 20px 20px 0;
-}
 
-.coffee-pic{
-    padding: 30px;
-    bottom: 80%;
-    right: 0;
-}
 
-.coffee-img{
-    width: 85px;
-}
 
 .create-link{
     color: var(--red);
@@ -551,15 +539,7 @@ h1 {
 
 /* responsive */
 @media (max-width: 575.98px) {
-    .coffee-pic{
-    padding: 30px;
-    bottom: 83%;
-    right: -5%;
-    }
 
-    .coffee-img{
-    width: 65px;
-}
 
 
     .timer{
@@ -623,7 +603,3 @@ h1 {
 
 .pane input[readonly]{opacity:.55;cursor:not-allowed}
 
-/* ---- sticky footer: normal flow, sits at the bottom of the page or the viewport, whichever is lower ---- */
-body{min-height:100vh;min-height:100dvh}
-.footer-gap{flex:1 0 28px}
-.footer{position:static;flex:none;margin-top:0!important;height:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}

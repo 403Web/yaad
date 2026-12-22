@@ -1,55 +1,59 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Yaad | یاد</title>
-    <meta name="claude:search" content="سفره هفت‌سین نوروزی تعاملی به سبک پیکسل‌آرت. بازدیدکننده‌ها نامه نوروزی می‌نویسند، نامه در پاکت روی سفره قرار می‌گیرد و دیگران می‌توانند آن را بخوانند. شبیه کارت تبریک مجازی نوروز.">
+    <title>یاد | سفره هفت‌سین نوروزی و نامه‌های نوروزی</title>
+    <meta name="description" content="یاد؛ سفره هفت‌سین مجازی نوروز. سفره‌ات را بچین، کد آن را برای دوستانت بفرست تا برایت نامه‌ی نوروزی بگذارند و نامه‌ها را با سال تحویل باز کن.">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#d3b49d">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="یاد">
+    <meta property="og:locale" content="fa_IR">
+    <meta property="og:title" content="یاد | سفره هفت‌سین نوروزی">
+    <meta property="og:description" content="نوروز برای دیگران نامه بگذار؛ سفره هفت‌سین مجازی خودت را بچین و نامه‌های نوروزی دوستانت را دریافت کن.">
+    <meta name="twitter:card" content="summary">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"یاد","alternateName":"Yaad","inLanguage":"fa","description":"سفره هفت‌سین مجازی نوروز و نامه‌های نوروزی"}</script>
+    <link rel="preload" href="assets/fonts/unixel-Regular.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css" integrity="sha384-fFMX5LqaHoT6olm8r/JTe3Dg4+vFEFXrVlhIo8IGs96iA+JhgKLLYwY4y2fHeyMY" crossorigin="anonymous">
+    <link rel="stylesheet" href="assets/styles/common.css">
     <link rel="stylesheet" href="assets/styles/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous" defer></script>
+    <script src="assets/common.js" defer></script>
 </head>
 <body dir="rtl">
-    
-    <span class="logo-text">یاد</span>
-    <span class="logo-dis text-secondary"> نوروز برای دیگران نامه بذار</span>
-    <div class="d-flex justify-content-center">
-        <img src="assets/imgs/tree.png" class="main-img" alt="">
-    </div>
+    <header class="contents">
+        <h1 class="logo-text">یاد</h1>
+        <p class="logo-dis text-secondary">نوروز برای دیگران نامه بذار</p>
+    </header>
+    <main class="contents">
+        <div class="d-flex justify-content-center">
+            <img src="assets/imgs/tree.png" class="main-img" width="768" height="580" fetchpriority="high" alt="درخت شکوفه‌ی بهاری با شکوفه‌های صورتی، به سبک پیکسل‌آرت">
+        </div>
 
-<!-- sofre button  -->
+        <!-- actions -->
+        <div class="my-3 d-flex align-items-center flex-column button-cont">
+            <button class="cta btns" data-bs-toggle="modal" data-bs-target="#accountmodal" id="cta" type="button">سفره تو</button>
+            <a class="login-txt fw-bold" href="#findmodal" role="button" data-bs-toggle="modal" data-bs-target="#findmodal" id="find-link">پیدا کردن سفره</a>
+        </div>
 
-
-<div class="my-3 d-flex align-items-center flex-column button-cont">
-    <button class="cta btns" data-bs-toggle="modal" data-bs-target="#loginmodal" id="cta" type="button">ساخت سفره</button>
-    <a class="login-txt fw-bold " data-bs-toggle="modal" data-bs-target="#loginmodal" id="cta" type="button">سفره داری؟</a>
-</div>
-
-
-<!-- timer -->
-
-<span class="timer" dir="ltr">00:00:00 
-    <span class="sec-timer">:00</span>
-</span>
-<span class="fw-bolder fs-5">تا سال تحویل و باز شدن نامه ها</span>
-
-<!-- footer  -->
-
-
-<div class="footer-gap" aria-hidden="true"></div>
-<footer class="footer" dir="ltr">
-    <p class="fs-5 text-light d-inline">
-        Made with pleasure!
-    </p>
-    <i class="bi bi-heart text-light"></i>
-    <div class="d-flex justify-content-between">
-        <span class="text-white-50">
-        <!-- github links here -->
-        By <a href="https://github.com/toplozer" class="nav-link text-white fw-bold d-inline">Kenny</a> and <a href="https://github.com/LEMME-C00K" class="nav-link text-white fw-bold d-inline">theCOOK</a>
-        
+        <!-- timer -->
+        <span class="timer" dir="ltr">00:00:00
+            <span class="sec-timer">:00</span>
         </span>
-        <a href="" type="button" data-bs-toggle="modal" data-bs-target="#staticBackdrop" class="text-white-50 text-decoration-none">Buy us a coffee!</a>
+        <span class="fw-bolder fs-5">تا سال تحویل و باز شدن نامه ها</span>
+    </main>
+
+    <div class="footer-gap" aria-hidden="true"></div>
+    <footer class="footer" dir="ltr">
+    <p class="fs-5 text-light d-inline">Made with pleasure!</p>
+    <i class="bi bi-heart text-light" aria-hidden="true"></i>
+    <div class="d-flex justify-content-between flex-wrap column-gap-3 credits">
+        <span class="text-white-50">
+            By <a href="https://github.com/toplozer" class="nav-link text-white fw-bold d-inline">Kenny</a> and <a href="https://github.com/LEMME-C00K" class="nav-link text-white fw-bold d-inline">theCOOK</a>
+        </span>
+        <a href="#staticBackdrop" role="button" data-bs-toggle="modal" data-bs-target="#staticBackdrop" class="text-white-50 text-decoration-none">Buy us a coffee!</a>
     </div>
     <span class="text-white-50">
         Coffee sprite by <a href="https://vecteezy.com" class="nav-link text-white fw-bold d-inline">vecteezy.com</a>
@@ -59,50 +63,96 @@
     </span>
 </footer>
 
-
-<!-- coffee image  -->
-
-<a href="" type="button" data-bs-toggle="modal" data-bs-target="#staticBackdrop" class=" position-fixed coffee-pic nav-link">
-    <img src="../assets/imgs/coffee.png" class="coffee-img" alt="">
+    <a href="#staticBackdrop" role="button" data-bs-toggle="modal" data-bs-target="#staticBackdrop" class="position-fixed coffee-pic nav-link" aria-label="حمایت از ما با خرید یک قهوه">
+    <img src="assets/imgs/coffee.png" class="coffee-img" alt="" width="85" height="85" loading="lazy" decoding="async">
 </a>
 
-
-<!-- modals -->
-
-
-<div class="modal fade p-3" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal fade p-3" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="donateTitle" aria-hidden="true" data-redirect-url="/" data-redirect-seconds="4">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-        <div class="modal-body">
-            <span class="fw-bolder text-support text-center fs-4 d-block">!مرسی بابت حمایتت</span>
-            <span class="text-transfer text-center fs-5 d-block">درحال انتقال...</span>
-        </div>
+            <div class="modal-body text-center">
+                <h2 class="fw-bolder text-support fs-4 d-block" id="donateTitle">مرسی بابت حمایتت!</h2>
+                <span class="text-transfer fs-5 d-block mb-3" id="donateStatus" role="status" aria-live="polite">درحال انتقال…</span>
+                <button type="button" class="btns" data-bs-dismiss="modal">انصراف</button>
+            </div>
         </div>
     </div>
 </div>
 
-<div class="modal fade" id="loginmodal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h1 class="modal-title fs-5" id="staticBackdropLabel">ساخت سفره</h1>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-            <form action="">
-            <label for="#emailinput" class="fs-5 fw-bold mb-2">ایمیلت:</label>
-            <input type="email" class="form-control" id="emailinput">
-            <label for="#passinput" class="fs-5 fw-bold my-2">کد تایید:</label>
-            <div class="input-group mb-3">
-                <input type="text" class="form-control" aria-describedby="basic-addon2">
-                <input type="button" value="ارسال کد" class="text-primary fw-bold input-group-text" id="basic-addon2">
+    <div class="modal fade" id="accountmodal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="accountTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="accountTitle">سفره تو</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
             </div>
-            </form>
+            <div class="modal-body">
+                <ul class="nav nav-tabs nav-fill mb-3" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="tab-register" data-bs-toggle="tab" data-bs-target="#pane-register" type="button" role="tab" aria-controls="pane-register" aria-selected="true">ثبت‌نام</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-signin" data-bs-toggle="tab" data-bs-target="#pane-signin" type="button" role="tab" aria-controls="pane-signin" aria-selected="false">ورود</button>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="pane-register" role="tabpanel" aria-labelledby="tab-register" tabindex="0">
+                        <form action="#" method="post" id="register-form">
+                            <label for="reg-name" class="fs-5 fw-bold mb-2">نامت:</label>
+                            <input type="text" class="form-control" id="reg-name" name="name" maxlength="40" autocomplete="name" required>
+                            <label for="reg-email" class="fs-5 fw-bold my-2">ایمیلت:</label>
+                            <input type="email" class="form-control" id="reg-email" name="email" dir="ltr" autocomplete="email" required>
+                            <label for="reg-code" class="fs-5 fw-bold my-2">کد تایید:</label>
+                            <div class="input-group mb-3">
+                                <input type="text" class="form-control" id="reg-code" name="code" dir="ltr" autocomplete="one-time-code" required>
+                                <button type="button" class="text-primary fw-bold input-group-text" id="reg-send">ارسال کد</button>
+                            </div>
+                            <div class="d-flex justify-content-end gap-2">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
+                                <button type="submit" class="btn btn-primary">ثبت‌نام</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="tab-pane fade" id="pane-signin" role="tabpanel" aria-labelledby="tab-signin" tabindex="0">
+                        <form action="#" method="post" id="signin-form">
+                            <label for="in-email" class="fs-5 fw-bold mb-2">ایمیلت:</label>
+                            <input type="email" class="form-control" id="in-email" name="email" dir="ltr" autocomplete="email" required>
+                            <label for="in-code" class="fs-5 fw-bold my-2">کد تایید:</label>
+                            <div class="input-group mb-3">
+                                <input type="text" class="form-control" id="in-code" name="code" dir="ltr" autocomplete="one-time-code" required>
+                                <button type="button" class="text-primary fw-bold input-group-text" id="in-send">ارسال کد</button>
+                            </div>
+                            <div class="d-flex justify-content-end gap-2">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
+                                <button type="submit" class="btn btn-primary">ورود</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
-            <button type="button" class="btn btn-primary">ثبت</button>
-        </div>
+    </div>
+</div>
+
+    <div class="modal fade" id="findmodal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="findTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="findTitle">کد سفره دوستت رو وارد کن</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+            </div>
+            <div class="modal-body">
+                <form action="sofre.html" method="get" id="find-form" novalidate>
+                    <label for="sofre-code" class="fs-5 fw-bold mb-2">کد سفره:</label>
+                    <input type="text" class="form-control form-control-lg text-center code-input" id="sofre-code" name="code" dir="ltr" maxlength="6" pattern="[A-Z]{6}" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXXXX" required aria-describedby="code-help code-error">
+                    <div class="form-text" id="code-help">کد ۶ حرفیِ انگلیسی، مثل ABCDEF</div>
+                    <div class="invalid-feedback" id="code-error">کد باید دقیقاً ۶ حرف بزرگ انگلیسی باشد.</div>
+                    <div class="d-flex justify-content-end gap-2 mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
+                        <button type="submit" class="btn btn-primary">پیدا کردن</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 </div>
