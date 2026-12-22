@@ -12,7 +12,7 @@
 
 @font-face {
     font-family: 'unixel';
-    src: url(../assets/fonts/font/unixel-Regular.ttf); 
+    src: url(../fonts/unixel-Regular.ttf);
 }
 
 @media (prefers-color-scheme:dark) {
