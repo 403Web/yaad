@@ -1,0 +1,60 @@
+@font-face {
+    font-family: 'unixel';
+    src: url(../assets/fonts/unixel-Regular.ttf);
+    font-display: swap;
+}
+
+
+:root {
+    --bg: #d3b49d;
+    --ink: #3b1d14;
+    --red: #a32a22;
+    --paper: #fffaf0;
+    --line: #eadcc0;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    --d: 1
+}
+
+
+body{
+    height: 100vh;
+    
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'unixel', Tahoma, sans-serif;
+}
+
+*{
+    margin: 0;
+    padding: 0;
+}
+
+.back-icon{
+    left: 95%;
+}
+
+.signin-box{
+    width: 30%;
+}
+
+@media (max-width: 991.98px) { 
+    .signin-box{
+        width: 50%;
+    }
+    @media (max-width: 575.98px) { 
+        .signin-box{
+            width: 80%;
+        }
+    }
+}
+
+.border-box{
+    border:2px solid #3b1d14 ;
+    padding: 30px;
+}
+
+.code{
+    letter-spacing: 4px;
+}
