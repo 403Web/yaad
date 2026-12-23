@@ -15,6 +15,7 @@
     <meta name="twitter:card" content="summary">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"یاد","alternateName":"Yaad","inLanguage":"fa","description":"سفره هفت‌سین مجازی نوروز و نامه‌های نوروزی"}</script>
     <link rel="preload" href="assets/fonts/unixel-Regular.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="assets/imgs/tree.png" as="image" fetchpriority="high">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css" integrity="sha384-fFMX5LqaHoT6olm8r/JTe3Dg4+vFEFXrVlhIo8IGs96iA+JhgKLLYwY4y2fHeyMY" crossorigin="anonymous">
     <link rel="stylesheet" href="assets/styles/common.css">
     <link rel="stylesheet" href="assets/styles/index.css">
@@ -27,20 +28,19 @@
     <script src="assets/index.js" defer></script>
 </head>
 <body dir="rtl">
-    <header class="contents">
+    <header class="hero-header">
         <h1 class="logo-text">یاد</h1>
         <p class="logo-dis text-secondary">نوروز برای دیگران نامه بذار</p>
     </header>
-    <main class="contents">
-        <div class="d-flex justify-content-center">
-            <img src="assets/imgs/tree.png" class="main-img" width="768" height="580" fetchpriority="high" alt="درخت شکوفه‌ی بهاری با شکوفه‌های صورتی، به سبک پیکسل‌آرت">
+    <main class="hero-main">
+        <div class="d-flex justify-content-center hero-art-shell image-shell">
+            <img src="assets/imgs/tree.png" class="main-img" data-hero-image width="768" height="580" loading="eager" decoding="async" fetchpriority="high" alt="درخت شکوفه‌ی بهاری با شکوفه‌های صورتی، به سبک پیکسل‌آرت">
         </div>
 
         <!-- actions -->
         <div class="my-3 d-flex align-items-center flex-column button-cont">
             <button class="cta btns" data-bs-toggle="modal" data-bs-target="#accountmodal" id="cta" type="button" data-account-trigger>سفره تو</button>
             <a class="login-txt fw-bold" href="#findmodal" role="button" data-bs-toggle="modal" data-bs-target="#findmodal" id="find-link">پیدا کردن سفره</a>
-            <a class="signout-link" href="#" id="signout-link" data-signed-in hidden>خروج از حساب</a>
         </div>
 
         <!-- timer -->

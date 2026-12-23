@@ -1,4 +1,4 @@
-/* Shared by index.html and sofre.html */
+/* Shared by index.html, sofre.html and my-sofre.html */
 (function () {
   'use strict';
   var fa = function (n) { return Number(n).toLocaleString('fa-IR'); };
@@ -7,10 +7,11 @@
   var tm = document.getElementById('timer');
   if (tm && window.Yaad) {
     var main = document.getElementById('timer-main'), sec = document.getElementById('timer-sec');
-    var target = Date.parse(Yaad.config.nowruzAt), fired = false, pad = function (n) { return String(n).padStart(2, '0'); };
+    var fired = false, pad = function (n) { return String(n).padStart(2, '0'); };
     var tickTimer = function () {
       var now = Yaad.clock.now();
-      if (now === null) {                       // no server_time yet: show nothing misleading
+      var target = Yaad.clock.targetTime;
+      if (now === null || target === null) {     // no server timestamp/target yet: show no guessed time
         if (main.textContent !== '--:--:--') { main.textContent = '--:--:--'; sec.textContent = ':--'; }
         return;
       }
@@ -22,7 +23,35 @@
       if (s > 0) fired = false;
     };
     setInterval(tickTimer, 250); Yaad.clock.onSync(tickTimer); tickTimer();
+    // One shared sync per page load (plus a resync after returning to a suspended tab).
+    // Other API responses can also refresh the cached values when they include time fields.
+    function syncServerTimes() {
+      Yaad.api('/v1/server-time/').catch(function () {});
+      Yaad.api('/v1/server-time/local-now/').catch(function () {});
+    }
+    syncServerTimes();
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) syncServerTimes();
+    });
   }
+
+  /* ---- hero images: reveal only after the browser has decoded the image ---- */
+  document.querySelectorAll('[data-hero-image]').forEach(function (img) {
+    var shell = img.parentElement, settled = false;
+    if (shell) shell.classList.add('is-loading');
+    var reveal = function () {
+      if (settled) return; settled = true;
+      if (shell) { shell.classList.remove('is-loading'); shell.classList.add('is-loaded'); }
+      img.classList.add('is-loaded');
+    };
+    var decodeAndReveal = function () {
+      if (typeof img.decode === 'function') img.decode().catch(function () {}).then(reveal);
+      else reveal();
+    };
+    img.addEventListener('load', decodeAndReveal, { once: true });
+    img.addEventListener('error', reveal, { once: true });
+    if (img.complete) { if (img.naturalWidth) decodeAndReveal(); else reveal(); }
+  });
 
   /* ---- donate modal: redirect after N seconds, cancel button stops it ---- */
   var donate = document.getElementById('staticBackdrop');
@@ -57,11 +86,15 @@
     form.addEventListener('submit', async function (e) {
       e.preventDefault(); if (busy) return;
       if (!re.test(input.value)) { err.textContent = 'کد باید دقیقاً ۶ حرف بزرگ انگلیسی باشد.'; input.classList.add('is-invalid'); input.focus(); return; }
+      var ownRef = Yaad.auth && Yaad.auth.publicRef;
+      if (ownRef && String(ownRef).toUpperCase() === input.value) {
+        window.location.assign('my-sofre.html');
+        return;
+      }
       busy = true; btn.disabled = true; var label = btn.textContent; btn.textContent = 'در حال جستجو…';
       try {
-        var r = await Yaad.api('/v1/sofre/' + encodeURIComponent(input.value) + '/');
-        if (r.data && r.data.server_time) Yaad.clock.sync(r.data.server_time);
-        window.location.assign('sofre.html?code=' + encodeURIComponent(input.value));
+        await Yaad.api('/v1/sofre/' + encodeURIComponent(input.value) + '/');
+        window.location.assign('sofre.html?public_ref=' + encodeURIComponent(input.value));
         return;
       } catch (x) {
         err.textContent = x.status === 404 ? 'سفره‌ای با این کد پیدا نشد.' : x.message;

@@ -1,4 +1,4 @@
-/* Shared by index.html and sofre.html: footer, coffee icon, donate modal, code input */
+/* Shared by index.html, sofre.html and my-sofre.html: footer, coffee icon, donate modal, code input */
 body { min-height: 100vh; min-height: 100dvh; }
 
 /* sticky footer: the spacer pushes the footer to the bottom of short pages */
@@ -34,3 +34,47 @@ body { min-height: 100vh; min-height: 100dvh; }
 }
 
 .form-msg:empty { display: none; }
+
+
+/* Hero-image loading state: reserve space immediately and fade in only after decode. */
+.image-shell {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--bg);
+}
+.image-shell::before {
+    content: "";
+    position: absolute;
+    inset: 18%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: var(--bg);
+    opacity: 0;
+    transition: opacity .35s ease;
+    z-index: 0;
+}
+.image-shell.is-loading::before {
+    opacity: .8;
+    animation: image-placeholder-pulse 1.8s ease-in-out infinite alternate;
+}
+.image-shell.is-loaded::before { opacity: 0; animation: none; }
+.image-shell > [data-hero-image] {
+    position: relative;
+    z-index: 1;
+    opacity: 1;
+    transition: opacity .35s ease;
+}
+.image-shell.is-loading > [data-hero-image] { opacity: 0; }
+.image-shell.is-loaded > [data-hero-image] { opacity: 1; }
+@keyframes image-placeholder-pulse {
+    from { opacity: .35; }
+    to { opacity: .85; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .image-shell::before, .image-shell > [data-hero-image] { animation: none; transition: none; }
+}
+
+/* Keep the copy affordance compact while confirming success with a check. */
+#share-copy.copied { min-width: 52px; background: #286b3d; border-color: #1f5631; color: #fff; }
+#share-copy.copied i { font-size: 1.15rem; vertical-align: middle; }

@@ -14,6 +14,7 @@
     <meta property="og:description" content="برای صاحب این سفره هفت‌سین نامه‌ی نوروزی بنویس.">
     <meta name="twitter:card" content="summary">
     <link rel="preload" href="assets/fonts/unixel-Regular.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="assets/imgs/sofre.png" as="image" fetchpriority="high">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css" integrity="sha384-fFMX5LqaHoT6olm8r/JTe3Dg4+vFEFXrVlhIo8IGs96iA+JhgKLLYwY4y2fHeyMY" crossorigin="anonymous">
     <link rel="stylesheet" href="assets/styles/common.css">
     <link rel="stylesheet" href="assets/styles/sofre.css">
@@ -25,13 +26,13 @@
     <script src="assets/auth.js" defer></script>
     <script src="assets/scripts.js" defer></script>
 </head>
-<body>
+<body data-sofre-mode="public">
 <h1 id="title">هفت سین</h1>
 <p class="sub" id="sub"></p>
 <main class="stage" id="stage">
   <div class="image-cont">
-    <div class="img-wrap" id="imgwrap">
-      <img class="main-img" src="assets/imgs/sofre.png" width="1536" height="1024" fetchpriority="high" alt="سفره هفت‌سین پیکسلی با سبزه، سمنو، سیب، سیر، سماق، سرکه، سنجد، آینه، شمع و ماهی قرمز">
+    <div class="img-wrap image-shell" id="imgwrap">
+      <img class="main-img" data-hero-image src="assets/imgs/sofre.png" width="1536" height="1024" loading="eager" decoding="async" fetchpriority="high" alt="سفره هفت‌سین پیکسلی با سبزه، سمنو، سیب، سیر، سماق، سرکه، سنجد، آینه، شمع و ماهی قرمز">
       <div class="layer" id="layer"></div>
       <button class="zone" id="zone" hidden aria-haspopup="true" aria-expanded="false" aria-label="فهرست نامه‌های روی سفره"></button>
       <div class="pop" id="pop" hidden role="menu" aria-label="فرستنده‌های نامه"></div>
@@ -42,6 +43,7 @@
   </div>
 </main>
 <p class="status fw-bold" id="status" aria-live="polite">در حال بارگذاری سفره…</p>
+<button class="btns owner-auth-cta" id="owner-auth-cta" type="button" hidden>ورود یا ثبت نام</button>
 <div class="share" id="share" hidden>
   <span class="fw-bold">کد سفره‌ت:</span> <bdi dir="ltr" class="share-code" id="share-code"></bdi>
   <button type="button" class="btns" id="share-copy">کپی لینک</button>

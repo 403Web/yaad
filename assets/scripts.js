@@ -3,6 +3,7 @@ const $=s=>document.getElementById(s),fa=n=>Number(n).toLocaleString('fa-IR'),Y=
 const K=matchMedia('(prefers-reduced-motion:reduce)').matches?.01:1,wait=ms=>new Promise(r=>setTimeout(r,ms*K));
 const SLOTS=[[82,62,20],[79,57,-8],[84.5,66,8]],MAX=14; // visual centres, % of the photo
 let letters=[],ready=false,busy=false,fresh=false,mode='public',ref='',sofre=null,failed=false;
+const OWNER_PAGE=document.body.dataset.sofreMode==='mine';
 const REF=/^[A-Za-z0-9_-]{1,64}$/;
 
 /* ---------- rendering ---------- */
@@ -110,8 +111,8 @@ $('form').addEventListener('submit',async e=>{
   catch(x){ok=false;er.textContent=x.status===404?'این سفره دیگه وجود نداره.':x.message}
   if(ok){
     await closeScene(true);
-    await refresh(true);
-    toast('نامه نوروزی شما با موفقیت به سفره هفت سین اضافه شد!');
+    const refreshed=await refresh();
+    toast(refreshed?'نامه نوروزی شما با موفقیت به سفره هفت سین اضافه شد!':'نامه ارسال شد، اما به‌روزرسانی سفره ناموفق بود.',!refreshed);
     $('form').reset();savedName='';$('fn').readOnly=false;
   }
   busy=false;$('fs').textContent='ارسال نامه';syncSend();
@@ -120,7 +121,6 @@ $('form').addEventListener('submit',async e=>{
 /* ---------- loading from the API ---------- */
 const mapLetters=a=>(a||[]).map(l=>({name:l.name,anon:!!l.anonymous,date:l.date,text:l.content}));
 function apply(data,asOwner){
-  Y.clock.sync(data.server_time);
   sofre=data.sofre||{};ref=sofre.public_ref||ref;mode=asOwner?'owner':'public';
   const was=letters.length;letters=mapLetters(data.letters);
   if(ready&&letters.length>was)fresh=true;
@@ -131,52 +131,141 @@ function apply(data,asOwner){
   else{sub.append('برای ');if(nm){const b=document.createElement('bdi');b.textContent=nm;sub.append(b)}sub.append(' یه نامه بذار')}
   document.title=(nm?`سفره هفت‌سین ${nm}`:'سفره هفت‌سین')+' | یاد';
   const own=asOwner;
+  if(ownerAuthCta)ownerAuthCta.hidden=true;
   $('cta').hidden=own;$('create-link').hidden=own;$('share').hidden=!own;
   $('hint').textContent=own?(canRead()?'برای خوندن نامه‌ها روشون کلیک کن!':'نامه‌ها با سال تحویل باز می‌شن!'):'نامه‌ها رو فقط صاحب سفره می‌تونه بخونه.';
   if(own){$('share-code').textContent=ref;}
   failed=false;ready=true;$('cta').disabled=false;render();
 }
+function showAccountModal(){
+  const modal=$('accountmodal');
+  if(!modal||!window.bootstrap)return;
+  window.bootstrap.Modal.getOrCreateInstance(modal).show();
+}
+const ownerAuthCta=$('owner-auth-cta');
+if(ownerAuthCta)ownerAuthCta.addEventListener('click',showAccountModal);
+function clearOwnerView(message){
+  letters=[];ready=false;busy=false;fresh=false;mode='owner';ref='';sofre=null;failed=true;
+  $('layer').textContent='';$('zone').hidden=true;$('pop').textContent='';$('pop').hidden=true;
+  $('share').hidden=true;$('share-code').textContent='';$('cta').hidden=true;$('create-link').hidden=true;
+  $('hint').textContent='';$('title').textContent='هفت سین';$('sub').textContent='';
+  document.title='سفره هفت‌سین | یاد';
+  if(ownerAuthCta)ownerAuthCta.hidden=false;
+  setStatus(message||'برای دیدن سفره خودت، ثبت‌نام کن یا وارد شو.');
+}
 async function fetchTable(){
-  const code=new URLSearchParams(location.search).get('code');
-  if(code&&!REF.test(code)){const e=new Y.ApiError(404,'');throw e}
-  if(Y.auth.token){   // is this the signed-in user's own table?
-    try{
-      const r=await Y.api('/v1/my-sofre/',{auth:true});
-      if(!code||r.data.sofre.public_ref===code)return{data:r.data,owner:true};
-    }catch(x){if(x.network)throw x}
+  const params=new URLSearchParams(location.search);
+  const publicRef=params.get('public_ref')||params.get('ref')||params.get('code');
+
+  // If the requested public reference belongs to the signed-in user, always use
+  // the authenticated owner page instead of the public endpoint.
+  if(!OWNER_PAGE&&publicRef&&Y.auth.token&&Y.auth.publicRef&&
+     String(Y.auth.publicRef).toUpperCase()===String(publicRef).toUpperCase()){
+    window.location.replace('my-sofre.html');
+    return null;
   }
-  if(!code){window.location.replace('index.html');return null}
-  const r=await Y.api('/v1/sofre/'+encodeURIComponent(code)+'/');
-  const owner=r.redirected&&/my-sofre/.test(r.url)||(r.data.letters||[]).some(l=>typeof l.content==='string');
-  ref=code;return{data:r.data,owner:!!owner};
+
+  // my-sofre.html is always the authenticated owner view. On sofre.html,
+  // a public code selects a public table; without a code, load the current user's table.
+  if(!OWNER_PAGE&&publicRef){
+    if(!REF.test(publicRef)){const e=new Y.ApiError(404,'');throw e}
+    const r=await Y.api('/v1/sofre/'+encodeURIComponent(publicRef)+'/');
+    const owner=r.redirected&&/my-sofre/.test(r.url)||(r.data.letters||[]).some(l=>typeof l.content==='string');
+    ref=publicRef;return{data:r.data,owner:!!owner};
+  }
+
+  if(!Y.auth.token){const e=new Y.ApiError(401,'برای دیدن سفره خودت وارد شو.');e.ownerAccess=true;throw e;}
+  const r=await Y.api('/v1/my-sofre/',{auth:true,cache:'no-store'});
+  if(r.status!==200)throw new Y.ApiError(r.status,'دریافت سفره با خطا مواجه شد.');
+  return{data:r.data,owner:true};
 }
 async function load(){
-  ready=false;failed=false;$('cta').disabled=true;setStatus('در حال بارگذاری سفره…');
-  try{const r=await fetchTable();if(r)apply(r.data,r.owner)}
+  const params=new URLSearchParams(location.search);
+  const requestedRef=params.get('public_ref')||params.get('ref')||params.get('code');
+  const hasPublicRef=!!requestedRef;
+  const ownerView=OWNER_PAGE||!hasPublicRef;
+  if(!OWNER_PAGE&&requestedRef&&Y.auth.token&&Y.auth.publicRef&&
+     String(Y.auth.publicRef).toUpperCase()===String(requestedRef).toUpperCase()){
+    window.location.replace('my-sofre.html');return;
+  }
+  ready=false;failed=false;if(ownerAuthCta)ownerAuthCta.hidden=true;$('cta').disabled=true;setStatus('در حال بارگذاری سفره…');
+  if(ownerView&&!Y.auth.token){
+    clearOwnerView();showAccountModal();return;
+  }
+  try{
+    const r=await fetchTable();
+    if(r)apply(r.data,r.owner);
+  }
   catch(x){
-    failed=true;ready=false;letters=[];$('layer').textContent='';$('zone').hidden=true;
+    if(ownerView){clearOwnerView('برای دیدن سفره خودت، ثبت‌نام کن یا وارد شو.');showAccountModal();return;}
+    failed=true;ready=false;letters=[];sofre=null;ref='';$('layer').textContent='';$('zone').hidden=true;
     setStatus(x.status===404?'سفره‌ای با این کد پیدا نشد.':x.message,x.status!==404);
     if(x.status===404){$('cta').hidden=true;$('hint').textContent='';}
   }
 }
 async function refresh(){   // after posting a letter
-  try{const r=await fetchTable();if(r)apply(r.data,r.owner)}
-  catch(x){letters.push({name:'',anon:true,date:new Date().toISOString()});fresh=true;render()}
+  try{const r=await fetchTable();if(r){apply(r.data,r.owner);return true}}
+  catch(x){}
+  return false;
 }
 
 /* ---------- share box (owner) ---------- */
-const shareUrl=()=>{   // the url returned by the server (absolute), or built from its relative one
-  const u=sofre&&sofre.url||{};
-  if(u.absolute)return u.absolute;
-  if(u.relative)return new URL(u.relative,Y.config.apiBase||location.origin).href;
-  return '';
+const shareUrl=()=>{
+  const publicRef=(sofre&&sofre.public_ref)||ref||Y.auth.publicRef;
+  if(!publicRef)return '';
+  const base=String(Y.config.baseUrl||location.origin).replace(/\/+$/,'');
+  return base+'/sofre?public_ref='+encodeURIComponent(publicRef);
 };
-$('share-copy').onclick=async()=>{
+async function copyToClipboard(value){
+  if(navigator.clipboard&&window.isSecureContext){
+    try{await navigator.clipboard.writeText(value);return true}catch(e){}
+  }
+  const t=document.createElement('textarea');
+  t.value=value;t.setAttribute('readonly','');
+  t.style.position='fixed';t.style.opacity='0';t.style.pointerEvents='none';
+  document.body.append(t);t.select();t.setSelectionRange(0,t.value.length);
+  let copied=false;
+  try{copied=document.execCommand('copy')}catch(e){}
+  t.remove();
+  if(!copied)throw new Error('clipboard unavailable');
+  return true;
+}
+const copyButton=$('share-copy');
+const originalCopyMarkup=copyButton.innerHTML;
+let copyResetTimer=null;
+copyButton.onclick=async()=>{
   const url=shareUrl();
   if(!url)return toast('لینک سفره در دسترس نیست.',true);
-  try{await navigator.clipboard.writeText(url)}
-  catch{const t=document.createElement('textarea');t.value=url;document.body.append(t);t.select();try{document.execCommand('copy')}catch{}t.remove()}
-  toast('لینک سفره کپی شد! برای دوستات بفرستش.');
+  copyButton.disabled=true;
+  try{
+    await copyToClipboard(url);
+    copyButton.innerHTML='<i class="bi bi-check-lg" aria-hidden="true"></i>';
+    copyButton.setAttribute('aria-label','لینک کپی شد');
+    copyButton.classList.add('copied');
+    toast('لینک سفره کپی شد! برای دوستات بفرستش.');
+    clearTimeout(copyResetTimer);
+    copyResetTimer=setTimeout(()=>{
+      copyButton.innerHTML=originalCopyMarkup;
+      copyButton.setAttribute('aria-label','کپی لینک');
+      copyButton.classList.remove('copied');
+      copyButton.disabled=false;
+    },2200);
+  }catch(e){
+    copyButton.disabled=false;
+    toast('کپی لینک انجام نشد؛ دسترسی کلیپ‌بورد مرورگر را بررسی کن.',true);
+  }
 };
+
+// A page restored from the back-forward cache must never reveal a previous
+// owner's letters after sign-out. Re-fetch the private page only with a token.
+if(OWNER_PAGE){
+  document.addEventListener('yaad:signedout',function(){clearOwnerView();showAccountModal();});
+  window.addEventListener('pagehide',function(){clearOwnerView();});
+  window.addEventListener('pageshow',function(e){
+    if(!e.persisted)return;
+    if(Y.auth.token)load();
+    else{clearOwnerView();showAccountModal();}
+  });
+}
 
 load();

@@ -139,15 +139,6 @@ paths:
                   detail:
                     type: string
           description: ''
-        '400':
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  detail:
-                    type: string
-          description: ''
   /v1/auth/signout/:
     post:
       operationId: v1_auth_signout_create
@@ -232,6 +223,36 @@ paths:
   /v1/server-time/:
     get:
       operationId: v1_server_time_retrieve
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerTimeResponse'
+          description: ''
+  /v1/server-time/local-now/:
+    get:
+      operationId: v1_server_time_local_now_retrieve
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerTimeResponse'
+          description: ''
+  /v1/server-time/sal-tahvil/:
+    get:
+      operationId: v1_server_time_sal_tahvil_retrieve
       tags:
       - v1
       security:
@@ -545,12 +566,18 @@ components:
       properties:
         id:
           type: integer
+        public_ref:
+          type: string
         email:
           type: string
           format: email
+        name:
+          type: string
       required:
       - email
       - id
+      - name
+      - public_ref
   securitySchemes:
     tokenAuth:
       type: apiKey

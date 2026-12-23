@@ -612,3 +612,15 @@ h1 {
 .share .btns { min-height: 36px; padding: 2px 14px; font-size: .9rem; }
 .status .btns { min-height: 32px; padding: 0 12px; font-size: .85rem; }
 .cta[hidden], .create-link[hidden], .share[hidden] { display: none !important; }
+
+
+.img-wrap { overflow: hidden; }
+.img-wrap > .main-img { position: relative; z-index: 1; }
+.img-wrap > .layer { z-index: 2; }
+.img-wrap > .zone { z-index: 3; }
+
+.owner-auth-cta {
+    display: block;
+    margin: 12px auto 0;
+}
+.owner-auth-cta[hidden] { display: none !important; }

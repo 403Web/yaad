@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>سفره هفت‌سین | یاد</title>
+    <meta name="description" content="برای صاحب این سفره هفت‌سین نامه‌ی نوروزی بنویس و روی سفره بگذار؛ نامه‌ها با سال تحویل باز می‌شوند.">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#d3b49d">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="یاد">
+    <meta property="og:locale" content="fa_IR">
+    <meta property="og:title" content="سفره هفت‌سین | یاد">
+    <meta property="og:description" content="برای صاحب این سفره هفت‌سین نامه‌ی نوروزی بنویس.">
+    <meta name="twitter:card" content="summary">
+    <link rel="preload" href="assets/fonts/unixel-Regular.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="assets/imgs/sofre.png" as="image" fetchpriority="high">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css" integrity="sha384-fFMX5LqaHoT6olm8r/JTe3Dg4+vFEFXrVlhIo8IGs96iA+JhgKLLYwY4y2fHeyMY" crossorigin="anonymous">
+    <link rel="stylesheet" href="assets/styles/common.css">
+    <link rel="stylesheet" href="assets/styles/sofre.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous" defer></script>
+    <script src="assets/config.js" defer></script>
+    <script src="assets/api.js" defer></script>
+    <script src="assets/common.js" defer></script>
+    <script src="assets/auth.js" defer></script>
+    <script src="assets/scripts.js" defer></script>
+</head>
+<body data-sofre-mode="mine">
+<h1 id="title">هفت سین</h1>
+<p class="sub" id="sub"></p>
+<main class="stage" id="stage">
+  <div class="image-cont">
+    <div class="img-wrap image-shell" id="imgwrap">
+      <img class="main-img" data-hero-image src="assets/imgs/sofre.png" width="1536" height="1024" loading="eager" decoding="async" fetchpriority="high" alt="سفره هفت‌سین پیکسلی با سبزه، سمنو، سیب، سیر، سماق، سرکه، سنجد، آینه، شمع و ماهی قرمز">
+      <div class="layer" id="layer"></div>
+      <button class="zone" id="zone" hidden aria-haspopup="true" aria-expanded="false" aria-label="فهرست نامه‌های روی سفره"></button>
+      <div class="pop" id="pop" hidden role="menu" aria-label="فرستنده‌های نامه"></div>
+    </div>
+  </div>
+  <div class="d-flex justify-content-center">
+    <p class="text-secondary-emphasis fw-bold" id="hint">برای دیدن نامه ها روشون کلیک کن!</p>
+  </div>
+</main>
+<p class="status fw-bold" id="status" aria-live="polite">در حال بارگذاری سفره…</p>
+<button class="btns owner-auth-cta" id="owner-auth-cta" type="button" hidden>ورود یا ثبت نام</button>
+<div class="share" id="share" hidden>
+  <span class="fw-bold">کد سفره‌ت:</span> <bdi dir="ltr" class="share-code" id="share-code"></bdi>
+  <button type="button" class="btns" id="share-copy">کپی لینک</button>
+</div>
+<button class="cta btns" id="cta" type="button" disabled>نامه بنویس!</button>
+<a href="#accountmodal" role="button" id="create-link" class="mt-3 create-link fw-bold" data-bs-toggle="modal" data-bs-target="#accountmodal" data-account-trigger>سفره خودت رو بچین!</a>
+
+
+<span class="timer" dir="ltr" id="timer" role="timer"><span id="timer-main">--:--:--</span> <span class="sec-timer" id="timer-sec">:--</span></span>
+<span class="fw-bolder fs-5">تا سال تحویل و باز شدن نامه هات</span>
+
+
+
+<div class="footer-gap" aria-hidden="true"></div>
+<footer class="footer" dir="ltr">
+    <p class="fs-5 text-light d-inline">Made with pleasure!</p>
+    <i class="bi bi-heart text-light" aria-hidden="true"></i>
+    <div class="d-flex justify-content-between flex-wrap column-gap-3 credits">
+        <span class="text-white-50">
+            By <a href="https://github.com/toplozer" class="nav-link text-white fw-bold d-inline">Kenny</a> and <a href="https://github.com/LEMME-C00K" class="nav-link text-white fw-bold d-inline">theCOOK</a>
+        </span>
+        <a href="#staticBackdrop" role="button" data-bs-toggle="modal" data-bs-target="#staticBackdrop" class="text-white-50 text-decoration-none">Buy us a coffee!</a>
+    </div>
+    <span class="text-white-50">
+        Coffee sprite by <a href="https://vecteezy.com" class="nav-link text-white fw-bold d-inline">vecteezy.com</a>
+    </span>
+    <span class="text-white-50 d-block">
+        Tree sprite by <a href="https://stockcake.com" class="nav-link text-white fw-bold d-inline">stockcake.com</a>
+    </span>
+</footer>
+
+<div class="scene" id="scene" hidden role="dialog" aria-modal="true" aria-label="نامه">
+  <div class="sheet">
+    <div class="back"></div>
+    <div class="paper"><div>
+      <form class="pane" id="form" novalidate hidden style="height:100%">
+        <label for="fn">نام شما</label>
+        <input type="text" id="fn" name="name" maxlength="40" required autocomplete="name" placeholder="مثلاً: سارا">
+        <label for="ft">متن نامه</label>
+        <textarea id="ft" name="text" maxlength="800" required aria-required="true" dir="auto" placeholder="…سال نو مبارک! آرزو می‌کنم امسال"></textarea>
+        <label class="chk"><input type="checkbox" id="fa" name="anonymous"> ارسال ناشناس</label>
+        <p class="err" id="err" role="alert"></p>
+        <div class="row"><button type="button" class="btns ghost" id="fc">انصراف</button><button type="submit" class="btns" id="fs">ارسال نامه</button></div>
+      </form>
+      <div class="pane" id="read" hidden style="height:100%">
+        <p class="from" id="rf"></p>
+        <div class="letter" id="rt" dir="auto"></div>
+        <div class="row"><button type="button" class="btns ghost" id="rc">بستن نامه</button></div>
+      </div>
+    </div></div>
+    <div class="front"></div><div class="flap"></div><div class="seal translate-middle-y"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="e" viewBox="0 0 32 22"><rect x="1" y="1" width="30" height="20" fill="#efdcb8" stroke="#7a4a2e" stroke-width="1.5"/><path d="M1 1L16 12L31 1M1 21L12 10M31 21L20 10" fill="none" stroke="#9a6b45" stroke-width="1"/><rect x="13.5" y="9" width="5" height="5" fill="#a32a22" stroke="#4b1410"/></symbol></svg>
+
+
+<a href="#staticBackdrop" role="button" data-bs-toggle="modal" data-bs-target="#staticBackdrop" class="position-fixed coffee-pic nav-link" aria-label="حمایت از ما با خرید یک قهوه">
+    <img src="assets/imgs/coffee.png" class="coffee-img" alt="" width="85" height="85" loading="lazy" decoding="async">
+</a>
+
+
+<div class="modal fade" id="accountmodal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="accountTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="accountTitle">سفره تو</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs nav-fill mb-3" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="tab-register" data-bs-toggle="tab" data-bs-target="#pane-register" type="button" role="tab" aria-controls="pane-register" aria-selected="true">ثبت‌نام</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-signin" data-bs-toggle="tab" data-bs-target="#pane-signin" type="button" role="tab" aria-controls="pane-signin" aria-selected="false">ورود</button>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="pane-register" role="tabpanel" aria-labelledby="tab-register" tabindex="0">
+                        <form action="#" method="post" id="register-form">
+                            <label for="reg-name" class="fs-5 fw-bold mb-2">نامت:</label>
+                            <input type="text" class="form-control" id="reg-name" name="name" maxlength="40" autocomplete="name" required>
+                            <label for="reg-email" class="fs-5 fw-bold my-2">ایمیلت:</label>
+                            <input type="email" class="form-control" id="reg-email" name="email" dir="ltr" autocomplete="email" required>
+                            <label for="reg-code" class="fs-5 fw-bold my-2">کد تایید:</label>
+                            <div class="input-group mb-3">
+                                <input type="text" class="form-control" id="reg-code" name="code" dir="ltr" maxlength="6" inputmode="text" autocomplete="one-time-code" required>
+                                <button type="button" class="text-primary fw-bold input-group-text" id="reg-send">ارسال کد</button>
+                            </div>
+                            <div class="form-msg small fw-bold mb-3" id="reg-msg" role="status" aria-live="polite"></div>
+                            <div class="d-flex justify-content-end gap-2">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
+                                <button type="submit" class="btn btn-primary">ثبت‌نام</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="tab-pane fade" id="pane-signin" role="tabpanel" aria-labelledby="tab-signin" tabindex="0">
+                        <form action="#" method="post" id="signin-form">
+                            <label for="in-email" class="fs-5 fw-bold mb-2">ایمیلت:</label>
+                            <input type="email" class="form-control" id="in-email" name="email" dir="ltr" autocomplete="email" required>
+                            <label for="in-code" class="fs-5 fw-bold my-2">کد تایید:</label>
+                            <div class="input-group mb-3">
+                                <input type="text" class="form-control" id="in-code" name="code" dir="ltr" maxlength="6" inputmode="text" autocomplete="one-time-code" required>
+                                <button type="button" class="text-primary fw-bold input-group-text" id="in-send">ارسال کد</button>
+                            </div>
+                            <div class="form-msg small fw-bold mb-3" id="in-msg" role="status" aria-live="polite"></div>
+                            <div class="d-flex justify-content-end gap-2">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
+                                <button type="submit" class="btn btn-primary">ورود</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade p-3" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="donateTitle" aria-hidden="true" data-redirect-url="/" data-redirect-seconds="4">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center">
+                <h2 class="fw-bolder text-support fs-4 d-block" id="donateTitle">مرسی بابت حمایتت!</h2>
+                <span class="text-transfer fs-5 d-block mb-3" id="donateStatus" role="status" aria-live="polite">درحال انتقال…</span>
+                <button type="button" class="btns" data-bs-dismiss="modal">انصراف</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+</body>
+</html>

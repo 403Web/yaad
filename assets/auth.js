@@ -1,4 +1,4 @@
-/* Register / sign-in modal + signed-in state of the "my table" buttons. Shared by index.html and sofre.html. */
+/* Register / sign-in modal + signed-in state of the "my table" buttons. Shared by index.html, sofre.html and my-sofre.html. */
 (function () {
   'use strict';
   var Y = window.Yaad; if (!Y) return;
@@ -18,25 +18,25 @@
         el.removeAttribute('data-modal-target');
       }
     });
-    document.querySelectorAll('[data-signed-in]').forEach(function (el) { el.hidden = !signed; });
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-account-trigger]');
-    if (t && Y.auth.token) { e.preventDefault(); window.location.assign('sofre.html'); }
+    if (t && Y.auth.token) { e.preventDefault(); window.location.assign('my-sofre.html'); }
   });
   document.addEventListener('yaad:signedout', applyState);
+  document.addEventListener('yaad:signedin', applyState);
   applyState();
-
-  var out = $('signout-link');
-  if (out) out.addEventListener('click', async function (e) {
-    e.preventDefault();
-    try { await Y.api('/v1/auth/signout/', { method: 'POST', auth: true }); } catch (x) {}
-    Y.auth.clear(); window.location.assign('index.html');
-  });
 
   /* ---- modal forms ---- */
   if (!$('register-form')) return;
   var say = function (id, text, bad) { var e = $(id); e.textContent = text || ''; e.className = 'form-msg small fw-bold mb-3 ' + (bad ? 'text-danger' : 'text-success'); };
+  var VERIFY_ERRORS = {
+    'Invalid or expired code.': 'کد نامعتبر یا منقضی شده.',
+    'Code has expired.': 'کد منقضی شده',
+    'Too many attempts.': 'تلاش های زیاد.',
+    'Invalid code.': 'کد نامعتبر است.'
+  };
+  var verifyErrorText = function (error) { return VERIFY_ERRORS[error.message] || error.message; };
 
   function cooldown(btn, secs) {
     var label = btn.getAttribute('data-label') || btn.textContent; btn.setAttribute('data-label', label);
@@ -57,7 +57,16 @@
     btn.disabled = true;
     try {
       var r = await Y.api(p === 'reg' ? '/v1/auth/register/' : '/v1/auth/signin/', { method: 'POST', body: body });
-      say(p + '-msg', (r.data && r.data.detail) || 'کد تایید برات ارسال شد.');
+      /* Some API deployments issue the token directly from register/signin.
+         Save it immediately when present; otherwise continue with the OTP flow. */
+      if (Y.auth.saveResponse(r.data, { email: email, name: p === 'reg' ? body.name : null })) {
+        say(p + '-msg', 'ورود موفقیت آمیز بود.');
+        window.location.assign('my-sofre.html');
+        return;
+      }
+      say(p + '-msg', p === 'reg'
+        ? 'اگه ایمیل بتونه کدهای احراز هویت رو دریافت کنه، یکی بهش ارسال شده.'
+        : 'اگه اکانتی با این ایمیل وجود داشته باشه، یه کد براش ارسال شده.');
       $(p + '-code').focus(); cooldown(btn, 60);
     } catch (x) { say(p + '-msg', x.message, true); btn.disabled = false; }
   }
@@ -70,10 +79,13 @@
     btn.disabled = true;
     try {
       var r = await Y.api('/v1/auth/verify-code/', { method: 'POST', body: { email: email, code: code } });
-      Y.auth.save(r.data.token, r.data.user);
-      say(p + '-msg', 'خوش اومدی! در حال رفتن به سفره‌ات…');
-      window.location.assign('sofre.html');
-    } catch (x) { say(p + '-msg', x.message, true); btn.disabled = false; }
+      if (!Y.auth.saveResponse(r.data, {
+        email: email,
+        name: p === 'reg' ? $('reg-name').value.trim() : null
+      })) throw new Error('سرور توکن ورود را برنگرداند.');
+      say(p + '-msg', 'ورود موفقیت آمیز بود.');
+      window.location.assign('my-sofre.html');
+    } catch (x) { say(p + '-msg', verifyErrorText(x), true); btn.disabled = false; }
   }
 
   $('reg-send').addEventListener('click', function () { sendCode('reg'); });

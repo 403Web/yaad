@@ -1,21 +1,58 @@
-/* API client, session storage and server-synced clock. Shared by every page. */
+/* API client, session data and server-synced time. Shared by every page. */
 (function () {
   'use strict';
-  var C = window.YAAD = Object.assign({ apiBase: '', nowruzAt: '2027-03-20T20:25:00Z', lockLettersUntilNowruz: true }, window.YAAD || {});
-  var TK = 'yaad.token', UK = 'yaad.user', OK = 'yaad.clockOffset';
+  var C = window.YAAD = Object.assign({ apiBase: '', baseUrl: '', lockLettersUntilNowruz: true }, window.YAAD || {});
+  var TK = 'yaad.token', UK = 'yaad.user';
   var store = {
-    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
-    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+    get: function (k) {
+      try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch (e) { return null; }
+    },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { try { sessionStorage.setItem(k, v); } catch (x) {} } },
+    del: function (k) {
+      try { localStorage.removeItem(k); } catch (e) {}
+      try { sessionStorage.removeItem(k); } catch (e) {}
+    }
   };
   var Y = window.Yaad = { config: C };
 
-  /* ---- session ---- */
+  /* ---- mapped account data ---- */
+  function normalizeUser(user, fallback) {
+    user = user && typeof user === 'object' ? user : {};
+    fallback = fallback && typeof fallback === 'object' ? fallback : {};
+    var nestedSofre = user.sofre && typeof user.sofre === 'object' ? user.sofre : {};
+    return {
+      id: user.id != null ? user.id : (user.user_id != null ? user.user_id : null),
+      public_ref: user.public_ref || user.sofre_public_ref || nestedSofre.public_ref || fallback.public_ref || null,
+      email: user.email || fallback.email || null,
+      name: user.name || fallback.name || null
+    };
+  }
   Y.auth = {
     get token() { return store.get(TK); },
-    get user() { try { return JSON.parse(store.get(UK) || 'null'); } catch (e) { return null; } },
-    save: function (token, user) { store.set(TK, token); store.set(UK, JSON.stringify(user || null)); },
-    clear: function () { store.del(TK); store.del(UK); document.dispatchEvent(new Event('yaad:signedout')); }
+    get user() {
+      try { return normalizeUser(JSON.parse(store.get(UK) || 'null')); }
+      catch (e) { return normalizeUser(null); }
+    },
+    get userId() { return this.user.id; },
+    get publicRef() { return this.user.public_ref; },
+    get email() { return this.user.email; },
+    get name() { return this.user.name; },
+    save: function (token, user, fallback) {
+      if (!token) return false;
+      store.set(TK, token);
+      store.set(UK, JSON.stringify(normalizeUser(user, fallback)));
+      document.dispatchEvent(new Event('yaad:signedin'));
+      return true;
+    },
+    saveResponse: function (data, fallback) {
+      data = data && typeof data === 'object' ? data : {};
+      var user = data.user && typeof data.user === 'object' ? data.user : data;
+      return this.save(data.token, user, fallback);
+    },
+    clear: function () {
+      store.del(TK); store.del(UK);
+      document.dispatchEvent(new Event('yaad:signedout'));
+    }
   };
 
   /* ---- requests ---- */
@@ -28,31 +65,81 @@
   Y.api = async function (path, opts) {
     opts = opts || {};
     var headers = { Accept: 'application/json' }, init = { method: opts.method || 'GET', headers: headers };
+    if (opts.cache) init.cache = opts.cache;
     if (opts.body !== undefined) { headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
     if (opts.auth && Y.auth.token) headers.Authorization = 'Token ' + Y.auth.token;
-    var res;
-    try { res = await fetch(String(C.apiBase || '').replace(/\/$/, '') + path, init); }
-    catch (e) { throw new ApiError(0, 'ارتباط با سرور برقرار نشد؛ اتصال اینترنتت رو بررسی کن.', true); }
+    var res, requestStartedAt = performance.now(), responseReceivedAt;
+    try {
+      res = await fetch(String(C.apiBase || '').replace(/\/$/, '') + path, init);
+      responseReceivedAt = performance.now();
+    } catch (e) { throw new ApiError(0, 'ارتباط با سرور برقرار نشد؛ اتصال اینترنتت رو بررسی کن.', true); }
     var data = null;
     if (res.status !== 204) { try { data = await res.json(); } catch (e) {} }
-    if (res.ok) return { status: res.status, data: data, url: res.url, redirected: res.redirected };
+    if (res.ok) {
+      if (data && typeof data === 'object' && (data.server_time || data.local_time || data.local_now || data.sal_tahvil_time)) {
+        Y.clock.sync(data, requestStartedAt, responseReceivedAt, path);
+      }
+      return { status: res.status, data: data, url: res.url, redirected: res.redirected };
+    }
     if (res.status === 401 && opts.auth) Y.auth.clear();
     var d = data && typeof data.detail === 'string' && data.detail;
     throw new ApiError(res.status, d || (res.status >= 500 ? 'مشکلی در سرور پیش اومد؛ بعداً دوباره تلاش کن.' : DEFAULTS[res.status] || 'خطایی رخ داد.'), false);
   };
 
-  /* ---- clock: built ONLY from the server_time of API responses (nothing is stored, no device-clock fallback) ---- */
-  store.del(OK);                       // drop any offset saved by an older version
-  var offset = null, subs = [];
+  /* ---- server time map ----
+     Absolute values come only from API payloads. performance.now() is used only
+     to advance a returned server timestamp between synchronizations. */
+  var serverEpoch = null, localEpoch = null, targetEpoch = null;
+  var serverAnchor = null, localAnchor = null;
+  var lastServerSyncAt = -Infinity, lastLocalSyncAt = -Infinity, subscribers = [];
+  function monoNow() { return performance.now(); }
+  function estimate(epoch, anchor, mono) {
+    return epoch === null || anchor === null ? null : epoch + Math.max(0, (mono == null ? monoNow() : mono) - anchor);
+  }
+  function parseTime(value) {
+    if (typeof value !== 'string') return null;
+    var parsed = Date.parse(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
   Y.clock = {
-    get synced() { return offset !== null; },
-    now: function () { return offset === null ? null : Date.now() + offset; },   // null until the first server_time arrives
-    sync: function (serverTime) {
-      var t = Date.parse(serverTime); if (isNaN(t)) return;
-      offset = t - Date.now();
-      subs.forEach(function (f) { f(); });
+    get synced() { return serverEpoch !== null && targetEpoch !== null; },
+    get targetTime() { return targetEpoch; },
+    now: function () { return estimate(serverEpoch, serverAnchor); },
+    localNow: function () { return estimate(localEpoch, localAnchor); },
+    get serverTime() { return estimate(serverEpoch, serverAnchor); },
+    get localTime() { return estimate(localEpoch, localAnchor); },
+    get salTahvilTime() { return targetEpoch; },
+    get snapshot() {
+      return {
+        server_time: estimate(serverEpoch, serverAnchor),
+        local_time: estimate(localEpoch, localAnchor),
+        sal_tahvil_time: targetEpoch
+      };
     },
-    onSync: function (f) { subs.push(f); }
+    sync: function (payload, requestStartedAt, responseReceivedAt, path) {
+      if (!payload || typeof payload !== 'object') return;
+      var started = Number.isFinite(requestStartedAt) ? requestStartedAt : monoNow();
+      var received = Number.isFinite(responseReceivedAt) ? responseReceivedAt : monoNow();
+      var midpoint = started + Math.max(0, received - started) / 2;
+      var isLocalEndpoint = typeof path === 'string' && path.indexOf('/v1/server-time/local-now/') === 0;
+      var serverValue = parseTime(payload.server_time);
+      var localValue = parseTime(payload.local_time || payload.local_now);
+      var targetValue = parseTime(payload.sal_tahvil_time);
+
+      if (serverValue !== null && started >= lastServerSyncAt) {
+        serverEpoch = serverValue; serverAnchor = midpoint; lastServerSyncAt = started;
+      }
+      if (localValue === null && isLocalEndpoint) localValue = serverValue;
+      if (localValue !== null && started >= lastLocalSyncAt) {
+        localEpoch = localValue; localAnchor = midpoint; lastLocalSyncAt = started;
+      }
+      if (targetValue !== null) targetEpoch = targetValue;
+      subscribers.forEach(function (fn) { try { fn(); } catch (e) {} });
+    },
+    onSync: function (fn) { if (typeof fn === 'function') subscribers.push(fn); }
   };
-  Y.isNowruz = function () { var n = Y.clock.now(); return n !== null && n >= Date.parse(C.nowruzAt); };
+  Y.isNowruz = function () {
+    var now = Y.clock.now(), target = Y.clock.targetTime;
+    return now !== null && target !== null && now >= target;
+  };
 })();
