@@ -242,3 +242,6 @@ body {
 h1.logo-text { font-weight: 400; line-height: 1.8; margin-top: 0; }
 .contents { display: contents; }
 p.logo-dis { margin-top: 0; }
+
+.signout-link { color: var(--ink); font-size: .85rem; margin-top: .4rem; opacity: .75; }
+.form-msg:empty { display: none; }

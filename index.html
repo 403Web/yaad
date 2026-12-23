@@ -20,7 +20,11 @@
     <link rel="stylesheet" href="assets/styles/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous" defer></script>
+    <script src="assets/config.js" defer></script>
+    <script src="assets/api.js" defer></script>
     <script src="assets/common.js" defer></script>
+    <script src="assets/auth.js" defer></script>
+    <script src="assets/index.js" defer></script>
 </head>
 <body dir="rtl">
     <header class="contents">
@@ -34,14 +38,13 @@
 
         <!-- actions -->
         <div class="my-3 d-flex align-items-center flex-column button-cont">
-            <button class="cta btns" data-bs-toggle="modal" data-bs-target="#accountmodal" id="cta" type="button">سفره تو</button>
+            <button class="cta btns" data-bs-toggle="modal" data-bs-target="#accountmodal" id="cta" type="button" data-account-trigger>سفره تو</button>
             <a class="login-txt fw-bold" href="#findmodal" role="button" data-bs-toggle="modal" data-bs-target="#findmodal" id="find-link">پیدا کردن سفره</a>
+            <a class="signout-link" href="#" id="signout-link" data-signed-in hidden>خروج از حساب</a>
         </div>
 
         <!-- timer -->
-        <span class="timer" dir="ltr">00:00:00
-            <span class="sec-timer">:00</span>
-        </span>
+        <span class="timer" dir="ltr" id="timer" role="timer"><span id="timer-main">--:--:--</span> <span class="sec-timer" id="timer-sec">:--</span></span>
         <span class="fw-bolder fs-5">تا سال تحویل و باز شدن نامه ها</span>
     </main>
 
@@ -104,9 +107,10 @@
                             <input type="email" class="form-control" id="reg-email" name="email" dir="ltr" autocomplete="email" required>
                             <label for="reg-code" class="fs-5 fw-bold my-2">کد تایید:</label>
                             <div class="input-group mb-3">
-                                <input type="text" class="form-control" id="reg-code" name="code" dir="ltr" autocomplete="one-time-code" required>
+                                <input type="text" class="form-control" id="reg-code" name="code" dir="ltr" maxlength="6" inputmode="text" autocomplete="one-time-code" required>
                                 <button type="button" class="text-primary fw-bold input-group-text" id="reg-send">ارسال کد</button>
                             </div>
+                            <div class="form-msg small fw-bold mb-3" id="reg-msg" role="status" aria-live="polite"></div>
                             <div class="d-flex justify-content-end gap-2">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
                                 <button type="submit" class="btn btn-primary">ثبت‌نام</button>
@@ -119,9 +123,10 @@
                             <input type="email" class="form-control" id="in-email" name="email" dir="ltr" autocomplete="email" required>
                             <label for="in-code" class="fs-5 fw-bold my-2">کد تایید:</label>
                             <div class="input-group mb-3">
-                                <input type="text" class="form-control" id="in-code" name="code" dir="ltr" autocomplete="one-time-code" required>
+                                <input type="text" class="form-control" id="in-code" name="code" dir="ltr" maxlength="6" inputmode="text" autocomplete="one-time-code" required>
                                 <button type="button" class="text-primary fw-bold input-group-text" id="in-send">ارسال کد</button>
                             </div>
+                            <div class="form-msg small fw-bold mb-3" id="in-msg" role="status" aria-live="polite"></div>
                             <div class="d-flex justify-content-end gap-2">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
                                 <button type="submit" class="btn btn-primary">ورود</button>

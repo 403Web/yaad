@@ -1,0 +1,559 @@
+openapi: 3.0.3
+info:
+  title: Yaad API
+  version: '1.0'
+  description: API Documentation
+paths:
+  /v1/auth/change-name/:
+    get:
+      operationId: v1_auth_change_name_retrieve
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangeNameGetResponse'
+          description: ''
+        '401':
+          description: No response body
+    post:
+      operationId: v1_auth_change_name_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeName'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangeName'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangeName'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangeNamePostResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangeNameError'
+          description: ''
+        '401':
+          description: No response body
+  /v1/auth/delete-account/:
+    post:
+      operationId: v1_auth_delete_account_create
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          description: No response body
+  /v1/auth/destroy-otps/:
+    post:
+      operationId: v1_auth_destroy_otps_create
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          description: No response body
+        '403':
+          description: No response body
+  /v1/auth/register/:
+    post:
+      operationId: v1_auth_register_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Register'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Register'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Register'
+        required: true
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+          description: ''
+  /v1/auth/signin/:
+    post:
+      operationId: v1_auth_signin_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignIn'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SignIn'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SignIn'
+        required: true
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+          description: ''
+  /v1/auth/signout/:
+    post:
+      operationId: v1_auth_signout_create
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          description: No response body
+  /v1/auth/verify-code/:
+    post:
+      operationId: v1_auth_verify_code_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VerifyCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VerifyCode'
+        required: true
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerifyCodeResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerifyCodeError'
+          description: ''
+  /v1/healthz/:
+    get:
+      operationId: v1_healthz_retrieve
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                  status:
+                    type: string
+          description: ''
+  /v1/my-sofre/:
+    get:
+      operationId: v1_my_sofre_retrieve
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MySofreResponse'
+          description: ''
+        '401':
+          description: No response body
+  /v1/server-time/:
+    get:
+      operationId: v1_server_time_retrieve
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerTimeResponse'
+          description: ''
+  /v1/sofre/{public_ref}/:
+    get:
+      operationId: v1_sofre_retrieve
+      parameters:
+      - in: path
+        name: public_ref
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SofreResponse'
+          description: ''
+        '302':
+          description: No response body
+        '404':
+          description: No response body
+    post:
+      operationId: v1_sofre_create
+      parameters:
+      - in: path
+        name: public_ref
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SofreCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SofreCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SofreCreateRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+          description: ''
+        '404':
+          description: No response body
+components:
+  schemas:
+    ChangeName:
+      type: object
+      properties:
+        name:
+          type: string
+      required:
+      - name
+    ChangeNameError:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    ChangeNameGetResponse:
+      type: object
+      properties:
+        name:
+          type: string
+      required:
+      - name
+    ChangeNamePostResponse:
+      type: object
+      properties:
+        name:
+          type: string
+      required:
+      - name
+    MySofreInfo:
+      type: object
+      properties:
+        name:
+          type: string
+        public_ref:
+          type: string
+        url:
+          $ref: '#/components/schemas/MySofreURL'
+      required:
+      - name
+      - public_ref
+      - url
+    MySofreLetter:
+      type: object
+      properties:
+        name:
+          type: string
+        anonymous:
+          type: boolean
+        content:
+          type: string
+        date:
+          type: string
+          format: date-time
+      required:
+      - anonymous
+      - content
+      - date
+      - name
+    MySofreResponse:
+      type: object
+      properties:
+        server_time:
+          type: string
+          format: date-time
+        sal_tahvil_time:
+          type: string
+          format: date-time
+        sofre:
+          $ref: '#/components/schemas/MySofreInfo'
+        letters:
+          type: array
+          items:
+            $ref: '#/components/schemas/MySofreLetter'
+      required:
+      - letters
+      - sal_tahvil_time
+      - server_time
+      - sofre
+    MySofreURL:
+      type: object
+      properties:
+        relative:
+          type: string
+        absolute:
+          type: string
+          format: uri
+      required:
+      - absolute
+      - relative
+    Register:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+      required:
+      - email
+      - name
+    ServerTimeResponse:
+      type: object
+      properties:
+        server_time:
+          type: string
+          format: date-time
+        sal_tahvil_time:
+          type: string
+          format: date-time
+      required:
+      - sal_tahvil_time
+      - server_time
+    SignIn:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+      required:
+      - email
+    SofreCreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        content:
+          type: string
+        anonymous:
+          type: boolean
+          default: false
+      required:
+      - content
+    SofreInfo:
+      type: object
+      properties:
+        name:
+          type: string
+        public_ref:
+          type: string
+        url:
+          $ref: '#/components/schemas/SofreURL'
+      required:
+      - name
+      - public_ref
+      - url
+    SofreLetter:
+      type: object
+      properties:
+        name:
+          type: string
+        anonymous:
+          type: boolean
+        date:
+          type: string
+          format: date-time
+      required:
+      - anonymous
+      - date
+      - name
+    SofreResponse:
+      type: object
+      properties:
+        server_time:
+          type: string
+          format: date-time
+        sal_tahvil_time:
+          type: string
+          format: date-time
+        sofre:
+          $ref: '#/components/schemas/SofreInfo'
+        letters:
+          type: array
+          items:
+            $ref: '#/components/schemas/SofreLetter'
+      required:
+      - letters
+      - sal_tahvil_time
+      - server_time
+      - sofre
+    SofreURL:
+      type: object
+      properties:
+        relative:
+          type: string
+        absolute:
+          type: string
+          format: uri
+      required:
+      - absolute
+      - relative
+    VerifyCode:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        code:
+          type: string
+          maxLength: 6
+          minLength: 6
+      required:
+      - code
+      - email
+    VerifyCodeError:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    VerifyCodeResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+        user:
+          $ref: '#/components/schemas/VerifyCodeUser'
+        token:
+          type: string
+      required:
+      - detail
+      - token
+      - user
+    VerifyCodeUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+          format: email
+      required:
+      - email
+      - id
+  securitySchemes:
+    tokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Token-based authentication with required prefix "Token"

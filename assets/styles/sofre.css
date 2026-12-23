@@ -603,3 +603,12 @@ h1 {
 
 .pane input[readonly]{opacity:.55;cursor:not-allowed}
 
+
+/* ---- API-driven additions ---- */
+.pop button { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.pop .d { opacity: .6; font-size: .8em; white-space: nowrap; }
+.share { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin: 8px 0 4px; }
+.share-code { font-size: 1.4rem; letter-spacing: .2em; }
+.share .btns { min-height: 36px; padding: 2px 14px; font-size: .9rem; }
+.status .btns { min-height: 32px; padding: 0 12px; font-size: .85rem; }
+.cta[hidden], .create-link[hidden], .share[hidden] { display: none !important; }
