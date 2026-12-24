@@ -84,10 +84,10 @@
     <div class="back"></div>
     <div class="paper"><div>
       <form class="pane" id="form" novalidate hidden style="height:100%">
-        <label for="fn">نام شما</label>
-        <input type="text" id="fn" name="name" maxlength="40" required autocomplete="name" placeholder="مثلاً: سارا">
+        <label for="fn">اسم فرستنده</label>
+        <input type="text" id="fn" name="name" maxlength="40" required autocomplete="name" placeholder="مثلاً: عباس">
         <label for="ft">متن نامه</label>
-        <textarea id="ft" name="text" maxlength="800" required aria-required="true" dir="auto" placeholder="…سال نو مبارک! آرزو می‌کنم امسال"></textarea>
+        <textarea id="ft" name="text" maxlength="800" required aria-required="true" dir="auto" placeholder="">عیدت مبارک!...</textarea>
         <label class="chk"><input type="checkbox" id="fa" name="anonymous"> ارسال ناشناس</label>
         <p class="err" id="err" role="alert"></p>
         <div class="row"><button type="button" class="btns ghost" id="fc">انصراف</button><button type="submit" class="btns" id="fs">ارسال نامه</button></div>
@@ -130,7 +130,7 @@
                 <div class="tab-content">
                     <div class="tab-pane fade show active" id="pane-register" role="tabpanel" aria-labelledby="tab-register" tabindex="0">
                         <form action="#" method="post" id="register-form" novalidate>
-                            <label for="reg-name" class="fs-5 fw-bold mb-2">نامت:</label>
+                            <label for="reg-name" class="fs-5 fw-bold mb-2">اسمت:</label>
                             <input type="text" class="form-control" id="reg-name" name="name" maxlength="40" autocomplete="off" required>
                             <label for="reg-email" class="fs-5 fw-bold my-2">ایمیلت:</label>
                             <input type="email" class="form-control" id="reg-email" name="email" dir="ltr" autocomplete="email" required autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email">
@@ -195,7 +195,7 @@
                     <label for="sofre-code" class="fs-5 fw-bold mb-2">کد سفره:</label>
                     <input type="text" class="form-control form-control-lg text-center code-input" id="sofre-code" name="code" dir="ltr" maxlength="6" pattern="[A-Z]{6}" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXXXX" required aria-describedby="code-help code-error">
                     <div class="form-text" id="code-help">کد ۶ حرفیِ انگلیسی، مثل ABCDEF</div>
-                    <div class="invalid-feedback" id="code-error">کد باید دقیقاً ۶ حرف بزرگ انگلیسی باشد.</div>
+                    <div class="invalid-feedback" id="code-error">کدت باید دقیق ۶ حرف باشه</div>
                     <div class="d-flex justify-content-end gap-2 mt-3">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
                         <button type="submit" class="btn btn-primary">پیدا کردن</button>
@@ -254,7 +254,7 @@
                     <p class="fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill text-danger me-2" aria-hidden="true"></i>مطمئنی؟ اکانتت برای همیشه حذف می‌شه و برگشتی نداره.</p>
                     <div class="d-flex justify-content-end gap-2">
                         <button type="button" class="btn btn-secondary" id="pf-delete-no">نه، پشیمون شدم</button>
-                        <button type="button" class="btn btn-danger" id="pf-delete-yes">بله، حذف کن</button>
+                        <button type="button" class="btn btn-danger" id="pf-delete-yes">آره، حذف کن</button>
                     </div>
                 </div>
                 <div class="form-msg small fw-bold mb-2" id="pf-msg" role="status" aria-live="polite"></div>
