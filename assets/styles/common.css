@@ -13,8 +13,14 @@ body { min-height: 100vh; min-height: 100dvh; }
 .footer .credits { margin-bottom: 1rem; }   /* space between the "By ..." row and the sprite credits */
 
 /* coffee icon: identical position on every page */
-.coffee-pic { bottom: 80%; right: 3%; }
-.coffee-img { width: 85px; height: auto; }
+/* the link is exactly the sprite: no padding, no invisible box around it */
+.coffee-pic {
+    position: fixed; top: clamp(56px, 9vh, 110px); right: 12px; z-index: 1020;
+    display: block; width: 85px; height: 85px; padding: 0; line-height: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+.coffee-pic:focus-visible { outline: 3px dashed var(--red); outline-offset: 2px; border-radius: 12px; }
+.coffee-img { display: block; width: 100%; height: 100%; pointer-events: none; }
 
 .modal-content { background-color: var(--bg); }
 .modal-title { font-weight: 700; }
@@ -25,8 +31,7 @@ body { min-height: 100vh; min-height: 100dvh; }
 .code-input::placeholder { letter-spacing: .45em; opacity: .35; }
 
 @media (max-width: 575.98px) {
-    .coffee-pic { padding: 30px; bottom: 83%; right: -5%; }
-    .coffee-img { width: 65px; }
+    .coffee-pic { width: 50px; height: 50px; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px)); }
     .code-input { font-size: 1.3rem; }
 }
 @media (max-width: 359.98px) {
@@ -78,3 +83,45 @@ body { min-height: 100vh; min-height: 100dvh; }
 /* Keep the copy affordance compact while confirming success with a check. */
 #share-copy.copied { min-width: 52px; background: #286b3d; border-color: #1f5631; color: #fff; }
 #share-copy.copied i { font-size: 1.15rem; vertical-align: middle; }
+
+/* ---- menu button, offcanvas and account / support modals ---- */
+[hidden] { display: none !important; }
+.menu-btn {
+    position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 12px; z-index: 1030;
+    width: 46px; height: 46px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1.7rem; line-height: 1; color: var(--ink); background: transparent;
+    border: 2px solid var(--ink); border-radius: 10px; cursor: pointer; transition: background .15s, color .15s;
+}
+.menu-btn:hover, .menu-btn:focus-visible { background: var(--ink); color: var(--bg); outline: none; }
+.menu-canvas {
+    --bs-offcanvas-height: auto; --bs-offcanvas-bg: var(--bg); --bs-offcanvas-color: var(--ink);
+    background-color: var(--bg); color: var(--ink); height: auto !important; max-height: 85vh;
+    border-top: 3px solid var(--ink); border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.menu-list, .profile-actions { display: flex; flex-direction: column; gap: 10px; max-width: 520px; margin: 0 auto; }
+.menu-item {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 8px 16px;
+    font: inherit; font-weight: 700; font-size: 1.05rem; color: var(--ink); text-align: right; text-decoration: none;
+    background: transparent; border: 2px solid var(--ink); border-radius: 12px; cursor: pointer;
+}
+.menu-item i { font-size: 1.35rem; }
+.menu-item:hover, .menu-item:focus-visible { background: var(--ink); color: var(--bg); outline: none; }
+.menu-danger { border-color: var(--red); color: var(--red); }
+.menu-danger:hover, .menu-danger:focus-visible { background: var(--red); color: #fff; }
+
+.profile-info { margin: 0 0 4px; }
+.profile-info > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid rgba(59, 29, 20, .2); }
+.profile-info dt { font-weight: 700; }
+.profile-info dd { margin: 0; word-break: break-all; }
+.ref-box { text-align: center; border: 2px dashed var(--ink); border-radius: 12px; padding: 8px 6px 4px; margin: 14px 0; }
+.ref-label { font-weight: 700; font-size: 1.05rem; }
+.ref-code { font-size: 2.7rem; font-weight: 700; letter-spacing: .35em; text-indent: .35em; line-height: 1.4; color: var(--red); user-select: all; }
+.profile-box { border: 2px solid var(--ink); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+.support-links { display: flex; justify-content: center; gap: 16px; }
+.support-icon {
+    width: 66px; height: 66px; display: inline-flex; align-items: center; justify-content: center; font-size: 2.4rem;
+    color: var(--ink); text-decoration: none; border: 2px solid var(--ink); border-radius: 14px;
+}
+.support-icon:hover, .support-icon:focus-visible { background: var(--ink); color: var(--bg); outline: none; }
+.support-donate { color: var(--red); font-weight: 700; }
+@media (max-width: 400px) { .ref-code { font-size: 2.1rem; } }

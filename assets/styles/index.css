@@ -281,3 +281,9 @@ p.logo-dis { margin: 0; line-height: 1.5; }
 }
 @media (max-width: 1199.98px) { .hero-art-shell { width: 75%; } }
 @media (max-width: 991.98px) { .hero-art-shell { width: 90%; } }
+
+/* ---- small screens ---- */
+.timer { font-size: clamp(34px, 12.5vw, 80px); white-space: nowrap; line-height: 1.6; margin-bottom: 0; }
+.sec-timer { font-size: .65em; margin-left: -.3em; }
+@media (max-width: 575.98px) { .btns { max-height: none; font-size: 14px; } }
+@media (orientation: landscape) and (max-height: 500px) { .hero-art-shell { width: min(90%, 90vh); } }

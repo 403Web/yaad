@@ -237,7 +237,7 @@ h1 {
 .scene {
     position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: 1040; /* above the fixed menu and coffee buttons */
     background: rgba(40, 12, 8, .62);
     display: flex;
     align-items: center;
@@ -494,7 +494,7 @@ h1 {
     padding: 12px 18px;
     max-width: 92vw;
     text-align: center;
-    z-index: 99;
+    z-index: 1090;
     transition: transform calc(.4s*var(--d))
 }
 
@@ -624,3 +624,15 @@ h1 {
     margin: 12px auto 0;
 }
 .owner-auth-cta[hidden] { display: none !important; }
+
+/* ---- small screens ---- */
+.timer { font-size: clamp(34px, 12.5vw, 80px); white-space: nowrap; line-height: 1.6; margin-bottom: 0; }
+.sec-timer { font-size: .65em; margin-left: -.3em; }
+h1, .sub { max-width: 100%; padding-inline: 70px; overflow-wrap: anywhere; }
+@media (max-width: 575.98px) {
+    .img-wrap { width: 100%; }
+    /* the sender list is too short inside a small picture: show it as a bottom sheet */
+    .pop { position: fixed; left: 12px; right: 12px; top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: auto; max-height: 50vh; }
+}
+@media (orientation: landscape) and (max-height: 500px) { .img-wrap { width: min(90%, 120vh); } }
+@supports (height: 100dvh) { .scene.expand .paper { --H: min(470px, 84dvh); } .pane { overflow-y: auto; } }

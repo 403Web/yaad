@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>سفره هفت‌سین | یاد</title>
     <meta name="description" content="برای صاحب این سفره هفت‌سین نامه‌ی نوروزی بنویس و روی سفره بگذار؛ نامه‌ها با سال تحویل باز می‌شوند.">
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="noindex, follow">
+    <link rel="icon" type="image/png" href="assets/imgs/icon.png">
+    <link rel="apple-touch-icon" href="assets/imgs/icon.png">
     <meta name="theme-color" content="#d3b49d">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="یاد">
@@ -24,9 +26,11 @@
     <script src="assets/api.js" defer></script>
     <script src="assets/common.js" defer></script>
     <script src="assets/auth.js" defer></script>
+    <script src="assets/nav.js" defer></script>
     <script src="assets/scripts.js" defer></script>
 </head>
 <body data-sofre-mode="public">
+<button class="menu-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#navcanvas" aria-controls="navcanvas" aria-label="باز کردن منو"><i class="bi bi-list" aria-hidden="true"></i></button>
 <h1 id="title">هفت سین</h1>
 <p class="sub" id="sub"></p>
 <main class="stage" id="stage">
@@ -102,7 +106,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="e" viewBox="0 0 32 22"><rect x="1" y="1" width="30" height="20" fill="#efdcb8" stroke="#7a4a2e" stroke-width="1.5"/><path d="M1 1L16 12L31 1M1 21L12 10M31 21L20 10" fill="none" stroke="#9a6b45" stroke-width="1"/><rect x="13.5" y="9" width="5" height="5" fill="#a32a22" stroke="#4b1410"/></symbol></svg>
 
 
-<a href="#staticBackdrop" role="button" data-bs-toggle="modal" data-bs-target="#staticBackdrop" class="position-fixed coffee-pic nav-link" aria-label="حمایت از ما با خرید یک قهوه">
+<a href="#staticBackdrop" role="button" data-bs-toggle="modal" data-bs-target="#staticBackdrop" class="coffee-pic" aria-label="حمایت از ما با خرید یک قهوه">
     <img src="assets/imgs/coffee.png" class="coffee-img" alt="" width="85" height="85" loading="lazy" decoding="async">
 </a>
 
@@ -125,14 +129,14 @@
                 </ul>
                 <div class="tab-content">
                     <div class="tab-pane fade show active" id="pane-register" role="tabpanel" aria-labelledby="tab-register" tabindex="0">
-                        <form action="#" method="post" id="register-form">
+                        <form action="#" method="post" id="register-form" novalidate>
                             <label for="reg-name" class="fs-5 fw-bold mb-2">نامت:</label>
-                            <input type="text" class="form-control" id="reg-name" name="name" maxlength="40" autocomplete="name" required>
+                            <input type="text" class="form-control" id="reg-name" name="name" maxlength="40" autocomplete="off" autocapitalize="words" required>
                             <label for="reg-email" class="fs-5 fw-bold my-2">ایمیلت:</label>
-                            <input type="email" class="form-control" id="reg-email" name="email" dir="ltr" autocomplete="email" required>
+                            <input type="email" class="form-control" id="reg-email" name="email" dir="ltr" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" required>
                             <label for="reg-code" class="fs-5 fw-bold my-2">کد تایید:</label>
                             <div class="input-group mb-3">
-                                <input type="text" class="form-control" id="reg-code" name="code" dir="ltr" maxlength="6" inputmode="text" autocomplete="one-time-code" required>
+                                <input type="text" class="form-control" id="reg-code" name="code" dir="ltr" maxlength="6" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required>
                                 <button type="button" class="text-primary fw-bold input-group-text" id="reg-send">ارسال کد</button>
                             </div>
                             <div class="form-msg small fw-bold mb-3" id="reg-msg" role="status" aria-live="polite"></div>
@@ -143,12 +147,12 @@
                         </form>
                     </div>
                     <div class="tab-pane fade" id="pane-signin" role="tabpanel" aria-labelledby="tab-signin" tabindex="0">
-                        <form action="#" method="post" id="signin-form">
+                        <form action="#" method="post" id="signin-form" novalidate>
                             <label for="in-email" class="fs-5 fw-bold mb-2">ایمیلت:</label>
-                            <input type="email" class="form-control" id="in-email" name="email" dir="ltr" autocomplete="email" required>
+                            <input type="email" class="form-control" id="in-email" name="email" dir="ltr" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" required>
                             <label for="in-code" class="fs-5 fw-bold my-2">کد تایید:</label>
                             <div class="input-group mb-3">
-                                <input type="text" class="form-control" id="in-code" name="code" dir="ltr" maxlength="6" inputmode="text" autocomplete="one-time-code" required>
+                                <input type="text" class="form-control" id="in-code" name="code" dir="ltr" maxlength="6" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required>
                                 <button type="button" class="text-primary fw-bold input-group-text" id="in-send">ارسال کد</button>
                             </div>
                             <div class="form-msg small fw-bold mb-3" id="in-msg" role="status" aria-live="polite"></div>
@@ -165,7 +169,7 @@
 </div>
 
 
-<div class="modal fade p-3" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="donateTitle" aria-hidden="true" data-redirect-url="/" data-redirect-seconds="4">
+<div class="modal fade p-3" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="donateTitle" aria-hidden="true" data-redirect-url="https://daramet.com/yaad" data-redirect-seconds="4">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-body text-center">
@@ -177,6 +181,112 @@
     </div>
 </div>
 
+
+
+<div class="modal fade" id="findmodal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="findTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="findTitle">کد سفره دوستت رو وارد کن</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+            </div>
+            <div class="modal-body">
+                <form action="sofre.html" method="get" id="find-form" novalidate>
+                    <label for="sofre-code" class="fs-5 fw-bold mb-2">کد سفره:</label>
+                    <input type="text" class="form-control form-control-lg text-center code-input" id="sofre-code" name="code" dir="ltr" maxlength="6" pattern="[A-Z]{6}" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXXXX" required aria-describedby="code-help code-error">
+                    <div class="form-text" id="code-help">کد ۶ حرفیِ انگلیسی، مثل ABCDEF</div>
+                    <div class="invalid-feedback" id="code-error">کد باید دقیقاً ۶ حرف بزرگ انگلیسی باشد.</div>
+                    <div class="d-flex justify-content-end gap-2 mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
+                        <button type="submit" class="btn btn-primary">پیدا کردن</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== menu: offcanvas + account / support modals ===== -->
+<div class="offcanvas offcanvas-bottom menu-canvas" tabindex="-1" id="navcanvas" aria-labelledby="navTitle">
+    <div class="offcanvas-header">
+        <h2 class="offcanvas-title fs-5 fw-bold" id="navTitle">منو</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="بستن"></button>
+    </div>
+    <div class="offcanvas-body">
+        <nav class="menu-list" aria-label="منوی اصلی">
+            <button type="button" class="menu-item" id="nav-account"><i class="bi bi-person-circle" aria-hidden="true"></i><span>اکانت</span></button>
+            <a class="menu-item" id="nav-mine" href="my-sofre.html"><i class="bi bi-flower1" aria-hidden="true"></i><span>سفره من</span></a>
+            <button type="button" class="menu-item" id="nav-find"><i class="bi bi-search" aria-hidden="true"></i><span>جستجوی سفره</span></button>
+            <button type="button" class="menu-item" id="nav-support"><i class="bi bi-headset" aria-hidden="true"></i><span>ساپورت</span></button>
+            <button type="button" class="menu-item menu-danger" id="nav-logout" data-signed-in hidden><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>خروج از حساب</span></button>
+        </nav>
+    </div>
+</div>
+
+<div class="modal fade" id="profilemodal" tabindex="-1" aria-labelledby="profileTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="profileTitle"><i class="bi bi-person-circle me-2" aria-hidden="true"></i>اکانت</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="profile-info">
+                    <div><dt>نام</dt><dd id="pf-name">—</dd></div>
+                    <div><dt>ایمیل</dt><dd id="pf-email" dir="ltr">—</dd></div>
+                </dl>
+                <div class="ref-box">
+                    <span class="ref-label">کد سفره</span>
+                    <div class="ref-code" id="pf-ref" dir="ltr" aria-label="کد سفره">——————</div>
+                    <p class="small fw-bold mb-1">برای ارتباط با پشتیبانی، این کد رو بده تا بتونیم اکانتت رو پیدا کنیم!</p>
+                </div>
+                <a class="btn btn-primary w-100 mb-3" id="pf-mine" href="my-sofre.html"><i class="bi bi-flower1 me-2" aria-hidden="true"></i>سفره من</a>
+
+                <form id="pf-name-form" class="profile-box" novalidate hidden>
+                    <label for="pf-name-input" class="fw-bold mb-1">نام جدید:</label>
+                    <input type="text" class="form-control" id="pf-name-input" maxlength="40" autocomplete="name" required>
+                    <div class="d-flex justify-content-end gap-2 mt-2">
+                        <button type="button" class="btn btn-secondary" id="pf-name-cancel">انصراف</button>
+                        <button type="submit" class="btn btn-primary" id="pf-name-save">ذخیره</button>
+                    </div>
+                </form>
+                <div id="pf-delete-box" class="profile-box" hidden>
+                    <p class="fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill text-danger me-2" aria-hidden="true"></i>مطمئنی؟ اکانتت برای همیشه حذف می‌شه و برگشتی نداره.</p>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-secondary" id="pf-delete-no">نه، پشیمون شدم</button>
+                        <button type="button" class="btn btn-danger" id="pf-delete-yes">بله، حذف کن</button>
+                    </div>
+                </div>
+                <div class="form-msg small fw-bold mb-2" id="pf-msg" role="status" aria-live="polite"></div>
+
+                <div class="profile-actions">
+                    <button type="button" class="menu-item" id="pf-rename"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>تغییر نام</span></button>
+                    <button type="button" class="menu-item" id="pf-logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>خروج از حساب</span></button>
+                    <button type="button" class="menu-item menu-danger" id="pf-delete"><i class="bi bi-trash3" aria-hidden="true"></i><span>حذف اکانت</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="supportmodal" tabindex="-1" aria-labelledby="supportTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="supportTitle"><i class="bi bi-headset me-2" aria-hidden="true"></i>ساپورت</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="support-links">
+                    <a class="support-icon" id="sp-telegram" href="https://t.me/" target="_blank" rel="noopener noreferrer" aria-label="تلگرام"><i class="bi bi-telegram" aria-hidden="true"></i></a>
+                    <a class="support-icon" id="sp-email" href="mailto:" aria-label="ایمیل"><i class="bi bi-envelope-fill" aria-hidden="true"></i></a>
+                </div>
+                <p class="fs-5 fw-bold my-3">بهمون یه پیام یا پیشنهاد بده یا مشکلی دیدی گزارش کن!</p>
+                <a class="support-donate" id="sp-donate" href="#staticBackdrop" role="button">حمایت از ما</a>
+            </div>
+        </div>
+    </div>
+</div>
 
 </body>
 </html>

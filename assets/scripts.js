@@ -5,7 +5,6 @@ const SLOTS=[[82,62,20],[79,57,-8],[84.5,66,8]],MAX=14; // visual centres, % of 
 let letters=[],ready=false,busy=false,fresh=false,mode='public',ref='',sofre=null,failed=false;
 const OWNER_PAGE=document.body.dataset.sofreMode==='mine';
 const REF=/^[A-Za-z0-9_-]{1,64}$/;
-
 /* ---------- rendering ---------- */
 const canRead=()=>mode==='owner'&&(!Y.config.lockLettersUntilNowruz||Y.isNowruz());
 const fmtDate=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleDateString('fa-IR',{month:'long',day:'numeric'})};
@@ -64,7 +63,9 @@ async function closeScene(leave){
 }
 function openWrite(){
   if(sceneOpen||!ready||failed)return;
-  $('form').hidden=false;$('read').hidden=true;$('err').textContent='';syncSend();
+  $('form').hidden=false;$('read').hidden=true;$('err').textContent='';
+  if(Y.auth.token&&Y.auth.name&&!$('fa').checked&&!$('fn').value)$('fn').value=Y.auth.name;
+  syncSend();
   openScene().then(()=>$('fn').readOnly?$('ft').focus():$('fn').focus());
 }
 function openRead(l){
@@ -107,13 +108,13 @@ $('form').addEventListener('submit',async e=>{
   if(text.length<3){er.textContent='متن نامه کمی کوتاه است؛ چند کلمه‌ی دیگر بنویسید.';$('ft').classList.add('bad');$('ft').focus();return}
   er.textContent='';busy=true;$('fs').disabled=true;$('fs').textContent='در حال ارسال…';
   let ok=true;
-  try{await Y.api('/v1/sofre/'+encodeURIComponent(ref)+'/',{method:'POST',body:{name,content:text,anonymous:anon}})}
+  try{await Y.publicApi('/v1/sofre/'+encodeURIComponent(ref)+'/',{method:'POST',body:{name,content:text,anonymous:anon}})}
   catch(x){ok=false;er.textContent=x.status===404?'این سفره دیگه وجود نداره.':x.message}
   if(ok){
     await closeScene(true);
     const refreshed=await refresh();
     toast(refreshed?'نامه نوروزی شما با موفقیت به سفره هفت سین اضافه شد!':'نامه ارسال شد، اما به‌روزرسانی سفره ناموفق بود.',!refreshed);
-    $('form').reset();savedName='';$('fn').readOnly=false;
+    $('form').reset();savedName='';$('fn').readOnly=false;syncSend();
   }
   busy=false;$('fs').textContent='ارسال نامه';syncSend();
 });
@@ -160,7 +161,8 @@ async function fetchTable(){
   // If the requested public reference belongs to the signed-in user, always use
   // the authenticated owner page instead of the public endpoint.
   if(!OWNER_PAGE&&publicRef&&Y.auth.token&&Y.auth.publicRef&&
-     String(Y.auth.publicRef).toUpperCase()===String(publicRef).toUpperCase()){
+     String(Y.auth.publicRef).toUpperCase()===String(publicRef).toUpperCase()&&
+     await Y.checkSession()){   // the cached code alone does not prove we are still signed in
     window.location.replace('my-sofre.html');
     return null;
   }
@@ -169,7 +171,7 @@ async function fetchTable(){
   // a public code selects a public table; without a code, load the current user's table.
   if(!OWNER_PAGE&&publicRef){
     if(!REF.test(publicRef)){const e=new Y.ApiError(404,'');throw e}
-    const r=await Y.api('/v1/sofre/'+encodeURIComponent(publicRef)+'/');
+    const r=await Y.publicApi('/v1/sofre/'+encodeURIComponent(publicRef)+'/',{cache:'no-store'});
     const owner=r.redirected&&/my-sofre/.test(r.url)||(r.data.letters||[]).some(l=>typeof l.content==='string');
     ref=publicRef;return{data:r.data,owner:!!owner};
   }
@@ -179,15 +181,12 @@ async function fetchTable(){
   if(r.status!==200)throw new Y.ApiError(r.status,'دریافت سفره با خطا مواجه شد.');
   return{data:r.data,owner:true};
 }
-async function load(){
+async function load(attempt){
+  attempt=attempt||0;
   const params=new URLSearchParams(location.search);
   const requestedRef=params.get('public_ref')||params.get('ref')||params.get('code');
   const hasPublicRef=!!requestedRef;
   const ownerView=OWNER_PAGE||!hasPublicRef;
-  if(!OWNER_PAGE&&requestedRef&&Y.auth.token&&Y.auth.publicRef&&
-     String(Y.auth.publicRef).toUpperCase()===String(requestedRef).toUpperCase()){
-    window.location.replace('my-sofre.html');return;
-  }
   ready=false;failed=false;if(ownerAuthCta)ownerAuthCta.hidden=true;$('cta').disabled=true;setStatus('در حال بارگذاری سفره…');
   if(ownerView&&!Y.auth.token){
     clearOwnerView();showAccountModal();return;
@@ -197,7 +196,15 @@ async function load(){
     if(r)apply(r.data,r.owner);
   }
   catch(x){
-    if(ownerView){clearOwnerView('برای دیدن سفره خودت، ثبت‌نام کن یا وارد شو.');showAccountModal();return;}
+    if(ownerView){
+      if(x.sessionValid){failed=true;ready=false;setStatus('وارد شدی، ولی سرور اجازه‌ی دریافت سفره رو نداد.',true);return}
+      if(x.status===401||x.ownerAccess){clearOwnerView('برای دیدن سفره خودت، ثبت‌نام کن یا وارد شو.');showAccountModal();return;}
+      // Not a sign-in problem (server unreachable, 5xx, ...): the session is fine, so do NOT show the login modal.
+      // Retry by itself a couple of times (right after login the first request can race), then offer a button.
+      if(attempt<2){setStatus('در حال تلاش مجدد…');setTimeout(()=>load(attempt+1),1200*(attempt+1));return}
+      failed=true;ready=false;$('layer').textContent='';$('zone').hidden=true;
+      setStatus(x.message,true);return;
+    }
     failed=true;ready=false;letters=[];sofre=null;ref='';$('layer').textContent='';$('zone').hidden=true;
     setStatus(x.status===404?'سفره‌ای با این کد پیدا نشد.':x.message,x.status!==404);
     if(x.status===404){$('cta').hidden=true;$('hint').textContent='';}
@@ -267,5 +274,12 @@ if(OWNER_PAGE){
     else{clearOwnerView();showAccountModal();}
   });
 }
+
+// Signed in from another tab while this page still shows the signed-out view.
+document.addEventListener('yaad:signedin',function(){
+  if(ready||!failed||!(OWNER_PAGE||!location.search))return;
+  const m=$('accountmodal');if(m&&window.bootstrap){const i=window.bootstrap.Modal.getInstance(m);if(i)i.hide()}
+  load();
+});
 
 load();

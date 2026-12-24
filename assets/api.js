@@ -2,6 +2,21 @@
 (function () {
   'use strict';
   var C = window.YAAD = Object.assign({ apiBase: '', baseUrl: '', lockLettersUntilNowruz: true }, window.YAAD || {});
+  /* Dev: the backend allows the origin written in baseUrl. 127.0.0.1 and localhost are DIFFERENT origins
+     (CORS fails and localStorage is separate), so move to the one from baseUrl before doing anything. */
+  try {
+    var bu = new URL(C.baseUrl), loop = /^(localhost|127\.0\.0\.1)$/;
+    if (loop.test(bu.hostname) && loop.test(location.hostname) && bu.hostname !== location.hostname) {
+      location.replace(bu.protocol + '//' + bu.hostname + (location.port ? ':' + location.port : '') + location.pathname + location.search + location.hash);
+      return;
+    }
+    /* Production: www / non-www and http / https are different origins too, each with its own saved login. */
+    var bare = function (h) { return h.replace(/^www\./, ''); };
+    if (!loop.test(bu.hostname) && /^https?:$/.test(location.protocol) && bare(bu.hostname) === bare(location.hostname) && bu.origin !== location.origin) {
+      location.replace(bu.origin + location.pathname + location.search + location.hash);
+      return;
+    }
+  } catch (e) {}
   var TK = 'yaad.token', UK = 'yaad.user';
   var store = {
     get: function (k) {
@@ -49,8 +64,12 @@
       var user = data.user && typeof data.user === 'object' ? data.user : data;
       return this.save(data.token, user, fallback);
     },
+    /* Sign out / delete account / invalid token: forget everything about the user (both storages). */
     clear: function () {
       store.del(TK); store.del(UK);
+      try { Object.keys(localStorage).concat(Object.keys(sessionStorage)).forEach(function (k) {
+        if (/^yaad\.(token|user|checked|letters|l\.)/.test(k)) { localStorage.removeItem(k); sessionStorage.removeItem(k); }
+      }); } catch (e) {}
       document.dispatchEvent(new Event('yaad:signedout'));
     }
   };
@@ -61,6 +80,11 @@
   function ApiError(status, message, network) { this.status = status; this.message = message; this.network = !!network; }
   Y.ApiError = ApiError;
 
+  function altBase(b) {
+    var m = /^(https?:\/\/)(localhost|127\.0\.0\.1)(:\d+)?$/.exec(b);
+    return m ? m[1] + (m[2] === 'localhost' ? '127.0.0.1' : 'localhost') + (m[3] || '') : null;
+  }
+
   /* opts: {method, body, auth}. Resolves {status, data, url, redirected}, rejects ApiError. */
   Y.api = async function (path, opts) {
     opts = opts || {};
@@ -68,11 +92,22 @@
     if (opts.cache) init.cache = opts.cache;
     if (opts.body !== undefined) { headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
     if (opts.auth && Y.auth.token) headers.Authorization = 'Token ' + Y.auth.token;
-    var res, requestStartedAt = performance.now(), responseReceivedAt;
-    try {
-      res = await fetch(String(C.apiBase || '').replace(/\/$/, '') + path, init);
-      responseReceivedAt = performance.now();
-    } catch (e) { throw new ApiError(0, 'ارتباط با سرور برقرار نشد؛ اتصال اینترنتت رو بررسی کن.', true); }
+    var sentToken = opts.auth ? Y.auth.token : null;
+    var res, requestStartedAt = performance.now(), responseReceivedAt, lastErr = null;
+    var base = String(C.apiBase || '').replace(/\/$/, ''), bases = [base], alt = altBase(base);
+    if (alt) bases.push(alt);   // localhost <-> 127.0.0.1 (IPv4/IPv6 quirks of local servers)
+    for (var bi = 0; bi < bases.length && !res; bi++) {
+      try {
+        res = await fetch(bases[bi] + path, init);
+        responseReceivedAt = performance.now();
+        if (bi > 0) C.apiBase = bases[bi];   // remember the address that works
+      } catch (e) { lastErr = e; }
+    }
+    if (!res) {
+      console.warn('[Yaad] cannot reach ' + bases.join(' or ') + path + ' from ' + location.origin +
+        ' - is the backend running, and does its CORS setting allow this origin and the Authorization header?', lastErr);
+      throw new ApiError(0, 'ارتباط با سرور برقرار نشد؛ اتصال اینترنتت رو بررسی کن.', true);
+    }
     var data = null;
     if (res.status !== 204) { try { data = await res.json(); } catch (e) {} }
     if (res.ok) {
@@ -81,9 +116,60 @@
       }
       return { status: res.status, data: data, url: res.url, redirected: res.redirected };
     }
-    if (res.status === 401 && opts.auth) Y.auth.clear();
+    /* A 401 from one endpoint is not proof that the token is dead: confirm it before signing out. */
+    var sessionValid = false;
+    if (res.status === 401 && opts.auth && sentToken && Y.auth.token === sentToken) {
+      var dead = path === '/v1/auth/change-name/' && init.method === 'GET';
+      if (!dead) {
+        try {
+          var probe = await fetch(String(C.apiBase || '').replace(/\/$/, '') + '/v1/auth/change-name/',
+            { headers: { Accept: 'application/json', Authorization: 'Token ' + sentToken }, cache: 'no-store' });
+          dead = probe.status === 401;
+          sessionValid = probe.ok;
+        } catch (e) { /* cannot check: keep the session */ }
+      }
+      if (dead && Y.auth.token === sentToken) Y.auth.clear();
+      console.warn('[Yaad] 401 from ' + path + (dead ? ': the server rejects this token' : ': session kept, check this endpoint on the backend'));
+    }
     var d = data && typeof data.detail === 'string' && data.detail;
-    throw new ApiError(res.status, d || (res.status >= 500 ? 'مشکلی در سرور پیش اومد؛ بعداً دوباره تلاش کن.' : DEFAULTS[res.status] || 'خطایی رخ داد.'), false);
+    var err = new ApiError(res.status, d || (res.status >= 500 ? 'مشکلی در سرور پیش اومد؛ بعداً دوباره تلاش کن.' : DEFAULTS[res.status] || 'خطایی رخ داد.'), false);
+    err.sessionValid = sessionValid;
+    throw err;
+  };
+
+  /* For endpoints that work with or without sign-in: send the token when there is one.
+     If the server says it is dead (Y.api has then signed us out), repeat as anonymous. */
+  Y.publicApi = async function (path, opts) {
+    try { return await Y.api(path, Object.assign({}, opts, { auth: true })); }
+    catch (x) {
+      if (x.status !== 401 || Y.auth.token) throw x;
+      return Y.api(path, Object.assign({}, opts, { auth: false }));
+    }
+  };
+
+  /* ---- session check: ask the server whenever needed, retry while it can't answer (like the timer) ---- */
+  var checking = null, checkingToken = null, retryTimer = null, retryMs = 2000;
+  Y.checkSession = function () {   // -> true (signed in) | false (signed out) | null (server could not say)
+    var token = Y.auth.token;
+    clearTimeout(retryTimer);
+    if (!token) return Promise.resolve(false);
+    if (checking && checkingToken === token) return checking;   // one request at a time, never a stale one
+    checkingToken = token;
+    var p = checking = Y.api('/v1/auth/change-name/', { auth: true, cache: 'no-store' }).then(function (r) {
+      if (Y.auth.token !== token) return null;
+      if (!r.data || typeof r.data.name !== 'string') throw new Error('no name in response');
+      retryMs = 2000;
+      var u = Y.auth.user;
+      Y.auth.save(token, { id: u.id, email: u.email, public_ref: u.public_ref, name: r.data.name });   // fires yaad:signedin
+      return true;
+    }).catch(function (x) {
+      if (x.status === 401) return false;   // Y.api has already signed us out
+      if (Y.auth.token === token) {
+        retryTimer = setTimeout(Y.checkSession, retryMs); retryMs = Math.min(retryMs * 2, 30000);
+      }
+      return null;
+    }).then(function (result) { if (checking === p) checking = null; return result; });
+    return p;
   };
 
   /* ---- server time map ----

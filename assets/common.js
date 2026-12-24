@@ -23,16 +23,27 @@
       if (s > 0) fired = false;
     };
     setInterval(tickTimer, 250); Yaad.clock.onSync(tickTimer); tickTimer();
-    // One shared sync per page load (plus a resync after returning to a suspended tab).
-    // Other API responses can also refresh the cached values when they include time fields.
+    // One sync per page load, a resync when a suspended tab / the network comes back,
+    // and automatic retries (2s, 4s, 8s ... max 30s) for as long as the timer has no server time.
+    var retryMs = 2000, retryTimer = null;
+    var missing = function () { return Yaad.clock.now() === null || Yaad.clock.targetTime === null; };
+    function ensureTimes() {
+      clearTimeout(retryTimer);
+      if (!missing()) { retryMs = 2000; return; }
+      Yaad.api('/v1/server-time/').catch(function () {}).then(function () {
+        if (missing()) { retryTimer = setTimeout(ensureTimes, retryMs); retryMs = Math.min(retryMs * 2, 30000); }
+        else retryMs = 2000;
+      });
+    }
     function syncServerTimes() {
-      Yaad.api('/v1/server-time/').catch(function () {});
-      Yaad.api('/v1/server-time/local-now/').catch(function () {});
+      Promise.all([
+        Yaad.api('/v1/server-time/').catch(function () {}),
+        Yaad.api('/v1/server-time/local-now/').catch(function () {})
+      ]).then(ensureTimes);
     }
     syncServerTimes();
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) syncServerTimes();
-    });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) syncServerTimes(); });
+    window.addEventListener('online', ensureTimes);
   }
 
   /* ---- hero images: reveal only after the browser has decoded the image ---- */
@@ -87,13 +98,13 @@
       e.preventDefault(); if (busy) return;
       if (!re.test(input.value)) { err.textContent = 'کد باید دقیقاً ۶ حرف بزرگ انگلیسی باشد.'; input.classList.add('is-invalid'); input.focus(); return; }
       var ownRef = Yaad.auth && Yaad.auth.publicRef;
-      if (ownRef && String(ownRef).toUpperCase() === input.value) {
+      if (ownRef && String(ownRef).toUpperCase() === input.value && await Yaad.checkSession()) {
         window.location.assign('my-sofre.html');
         return;
       }
       busy = true; btn.disabled = true; var label = btn.textContent; btn.textContent = 'در حال جستجو…';
       try {
-        await Yaad.api('/v1/sofre/' + encodeURIComponent(input.value) + '/');
+        await Yaad.publicApi('/v1/sofre/' + encodeURIComponent(input.value) + '/');
         window.location.assign('sofre.html?public_ref=' + encodeURIComponent(input.value));
         return;
       } catch (x) {
