@@ -103,10 +103,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  detail:
-                    type: string
+                $ref: '#/components/schemas/RegisterResponse'
           description: ''
   /v1/auth/signin/:
     post:
@@ -132,10 +129,13 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  detail:
-                    type: string
+                $ref: '#/components/schemas/SignInResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
           description: ''
   /v1/auth/signout/:
     post:
@@ -317,24 +317,45 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  detail:
-                    type: string
+                $ref: '#/components/schemas/SofreCreateResponse'
           description: ''
         '400':
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  detail:
-                    type: string
+                $ref: '#/components/schemas/SofreCreateError'
           description: ''
         '404':
           description: No response body
 components:
   schemas:
+    AuthInfo:
+      type: object
+      properties:
+        status:
+          type: boolean
+        user:
+          $ref: '#/components/schemas/AuthUser'
+      required:
+      - status
+      - user
+    AuthUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        public_ref:
+          type: string
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+      required:
+      - email
+      - id
+      - name
+      - public_ref
     ChangeName:
       type: object
       properties:
@@ -345,23 +366,32 @@ components:
     ChangeNameError:
       type: object
       properties:
+        auth:
+          $ref: '#/components/schemas/AuthInfo'
         detail:
           type: string
       required:
+      - auth
       - detail
     ChangeNameGetResponse:
       type: object
       properties:
+        auth:
+          $ref: '#/components/schemas/AuthInfo'
         name:
           type: string
       required:
+      - auth
       - name
     ChangeNamePostResponse:
       type: object
       properties:
+        auth:
+          $ref: '#/components/schemas/AuthInfo'
         name:
           type: string
       required:
+      - auth
       - name
     MySofreInfo:
       type: object
@@ -396,6 +426,8 @@ components:
     MySofreResponse:
       type: object
       properties:
+        auth:
+          $ref: '#/components/schemas/AuthInfo'
         server_time:
           type: string
           format: date-time
@@ -409,6 +441,7 @@ components:
           items:
             $ref: '#/components/schemas/MySofreLetter'
       required:
+      - auth
       - letters
       - sal_tahvil_time
       - server_time
@@ -435,9 +468,21 @@ components:
       required:
       - email
       - name
+    RegisterResponse:
+      type: object
+      properties:
+        auth:
+          $ref: '#/components/schemas/AuthInfo'
+        detail:
+          type: string
+      required:
+      - auth
+      - detail
     ServerTimeResponse:
       type: object
       properties:
+        auth:
+          $ref: '#/components/schemas/AuthInfo'
         server_time:
           type: string
           format: date-time
@@ -445,6 +490,7 @@ components:
           type: string
           format: date-time
       required:
+      - auth
       - sal_tahvil_time
       - server_time
     SignIn:
@@ -455,9 +501,41 @@ components:
           format: email
       required:
       - email
+    SignInError:
+      type: object
+      properties:
+        auth:
+          $ref: '#/components/schemas/AuthInfo'
+        detail:
+          type: string
+      required:
+      - auth
+      - detail
+    SignInResponse:
+      type: object
+      properties:
+        auth:
+          $ref: '#/components/schemas/AuthInfo'
+        detail:
+          type: string
+      required:
+      - auth
+      - detail
+    SofreCreateError:
+      type: object
+      properties:
+        auth:
+          $ref: '#/components/schemas/AuthInfo'
+        detail:
+          type: string
+      required:
+      - auth
+      - detail
     SofreCreateRequest:
       type: object
       properties:
+        auth:
+          $ref: '#/components/schemas/AuthInfo'
         name:
           type: string
         content:
@@ -466,7 +544,18 @@ components:
           type: boolean
           default: false
       required:
+      - auth
       - content
+    SofreCreateResponse:
+      type: object
+      properties:
+        auth:
+          $ref: '#/components/schemas/AuthInfo'
+        detail:
+          type: string
+      required:
+      - auth
+      - detail
     SofreInfo:
       type: object
       properties:
@@ -497,6 +586,8 @@ components:
     SofreResponse:
       type: object
       properties:
+        auth:
+          $ref: '#/components/schemas/AuthInfo'
         server_time:
           type: string
           format: date-time
@@ -510,6 +601,7 @@ components:
           items:
             $ref: '#/components/schemas/SofreLetter'
       required:
+      - auth
       - letters
       - sal_tahvil_time
       - server_time
@@ -541,40 +633,26 @@ components:
     VerifyCodeError:
       type: object
       properties:
+        auth:
+          $ref: '#/components/schemas/AuthInfo'
         detail:
           type: string
       required:
+      - auth
       - detail
     VerifyCodeResponse:
       type: object
       properties:
+        auth:
+          $ref: '#/components/schemas/AuthInfo'
         detail:
           type: string
-        user:
-          $ref: '#/components/schemas/VerifyCodeUser'
         token:
           type: string
       required:
+      - auth
       - detail
       - token
-      - user
-    VerifyCodeUser:
-      type: object
-      properties:
-        id:
-          type: integer
-        public_ref:
-          type: string
-        email:
-          type: string
-          format: email
-        name:
-          type: string
-      required:
-      - email
-      - id
-      - name
-      - public_ref
   securitySchemes:
     tokenAuth:
       type: apiKey

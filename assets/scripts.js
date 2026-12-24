@@ -108,7 +108,7 @@ $('form').addEventListener('submit',async e=>{
   if(text.length<3){er.textContent='متن نامه کمی کوتاه است؛ چند کلمه‌ی دیگر بنویسید.';$('ft').classList.add('bad');$('ft').focus();return}
   er.textContent='';busy=true;$('fs').disabled=true;$('fs').textContent='در حال ارسال…';
   let ok=true;
-  try{await Y.publicApi('/v1/sofre/'+encodeURIComponent(ref)+'/',{method:'POST',body:{name,content:text,anonymous:anon}})}
+  try{await Y.api('/v1/sofre/'+encodeURIComponent(ref)+'/',{method:'POST',body:{name,content:text,anonymous:anon}})}
   catch(x){ok=false;er.textContent=x.status===404?'این سفره دیگه وجود نداره.':x.message}
   if(ok){
     await closeScene(true);
@@ -171,7 +171,7 @@ async function fetchTable(){
   // a public code selects a public table; without a code, load the current user's table.
   if(!OWNER_PAGE&&publicRef){
     if(!REF.test(publicRef)){const e=new Y.ApiError(404,'');throw e}
-    const r=await Y.publicApi('/v1/sofre/'+encodeURIComponent(publicRef)+'/',{cache:'no-store'});
+    const r=await Y.api('/v1/sofre/'+encodeURIComponent(publicRef)+'/',{cache:'no-store'});
     const owner=r.redirected&&/my-sofre/.test(r.url)||(r.data.letters||[]).some(l=>typeof l.content==='string');
     ref=publicRef;return{data:r.data,owner:!!owner};
   }
@@ -265,8 +265,10 @@ copyButton.onclick=async()=>{
 
 // A page restored from the back-forward cache must never reveal a previous
 // owner's letters after sign-out. Re-fetch the private page only with a token.
-if(OWNER_PAGE){
-  document.addEventListener('yaad:signedout',function(){clearOwnerView();showAccountModal();});
+if(OWNER_PAGE||!/[?&](public_ref|ref|code)=[^&]/.test(location.search)){
+  document.addEventListener('yaad:signedout',function(){clearOwnerView();if(!Y.leaving)showAccountModal();}); // no login popup while leaving
+  // Another tab switched to a different account: never keep the previous owner's letters on screen.
+  window.addEventListener('storage',function(e){if(e.key==='yaad.token'&&e.oldValue&&e.newValue&&e.oldValue!==e.newValue)location.reload()});
   window.addEventListener('pagehide',function(){clearOwnerView();});
   window.addEventListener('pageshow',function(e){
     if(!e.persisted)return;

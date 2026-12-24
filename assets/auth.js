@@ -10,6 +10,7 @@
   function applyState() {
     var signed = !!Y.auth.token;
     var link = $('create-link'); if (link) link.textContent = signed ? 'سفره من' : 'سفره خودت رو بچین!';
+    var cta = $('cta'); if (cta && cta.hasAttribute('data-account-trigger')) cta.textContent = signed ? 'سفره من' : 'سفره تو';
     document.querySelectorAll('[data-account-trigger]').forEach(function (el) {
       if (signed && el.hasAttribute('data-bs-toggle')) {
         el.setAttribute('data-modal-target', el.getAttribute('data-bs-target'));
@@ -28,7 +29,7 @@
   document.addEventListener('yaad:signedin', applyState);
   applyState();
   /* Back/forward restores a frozen page, and other tabs can change the session: re-check. */
-  window.addEventListener('pageshow', applyState);
+  ['pageshow', 'focus', 'visibilitychange', 'storage'].forEach(function (name) { window.addEventListener(name, applyState); });
 
   /* ---- modal forms (register + sign in) ---- */
   if (!$('register-form')) return;
@@ -77,6 +78,33 @@
     return null;
   }
 
+  /* A token is saved only if the server accepts it, so we never open "my table" half signed in. */
+  async function signIn(data, fallback) {
+    if (!data || !data.token) return false;
+    data = Object.assign({}, data, { token: String(data.token).replace(/^Token\s+/i, '') });   // never send "Token Token x"
+    try {
+      var info = ((await Y.api('/v1/auth/change-name/', { token: data.token, cache: 'no-store' })).data || {}).auth;
+      /* 200 here means the token is valid, whatever auth.status says. */
+      if (info && info.status && info.user) data = { token: data.token, auth: info };
+    }
+    catch (x) {
+      Y.log('new token check failed with ' + x.status);
+      console.warn('[Yaad] checking the new token with change-name failed, status ' + x.status);
+      if (x.status === 401) throw new Y.ApiError(0, 'سرور توکن ورود رو قبول نکرد :( دوباره تلاش کن.', false);
+      /* server could not answer: keep the token, the pages check it again */
+    }
+    return Y.auth.saveResponse(data, fallback);
+  }
+
+  /* The account was verified but no token came back: continue on the sign-in tab with a fresh code. */
+  function continueToSignIn(email) {
+    $('in-email').value = email;
+    bootstrap.Tab.getOrCreateInstance($('tab-signin')).show();
+    sendCode('in').then(function () {
+      if (P['in'].sentTo === email) say('in-msg', 'اکانتت ساخته شد؛ برای ورود، کد جدیدی که فرستادیم رو وارد کن.');
+    });
+  }
+
   async function sendCode(p) {   // p = 'reg' | 'in'
     var bad = check(p, false), btn = $(p + '-send');
     if (bad) { say(p + '-msg', bad.text, true); $(bad.id).focus(); return; }
@@ -86,15 +114,15 @@
     try {
       var r = await Y.api(p === 'reg' ? '/v1/auth/register/' : '/v1/auth/signin/', { method: 'POST', body: body });
       /* Some API deployments issue the token directly from register/signin: save it when present. */
-      if (Y.auth.saveResponse(r.data, { email: email, name: p === 'reg' ? body.name : null })) {
-        say(p + '-msg', 'ورود موفقیت آمیز بود.');
+      if (await signIn(r.data, { email: email, name: p === 'reg' ? body.name : null })) {
+        say(p + '-msg', 'ورود موفقیت آمیز بود!');
         window.location.assign('my-sofre.html');
         return;
       }
       P[p].sentTo = email;
       say(p + '-msg', p === 'reg'
-        ? 'اگه ایمیل بتونه کدهای احراز هویت رو دریافت کنه، یکی بهش ارسال شده.'
-        : 'اگه اکانتی با این ایمیل وجود داشته باشه، یه کد براش ارسال شده.');
+        ? 'یه ایمیل برات فرستادیم!'
+        : 'یه ایمیل برات فرستادیم!');
       $(p + '-code').focus(); cooldown(p, 60);
     } catch (x) { say(p + '-msg', errText(x), true); btn.disabled = false; }
   }
@@ -116,12 +144,27 @@
     btn.disabled = true;
     try {
       var r = await Y.api('/v1/auth/verify-code/', { method: 'POST', body: { email: email, code: code } });
-      if (!Y.auth.saveResponse(r.data, { email: email, name: p === 'reg' ? clean($('reg-name').value) : null }))
-        throw new Y.ApiError(0, 'سرور توکن ورود را برنگرداند.', false);
-      say(p + '-msg', 'ورود موفقیت آمیز بود.');
+      /* Diagnostic for sign-in problems: field names and status only, never the token itself. */
+      Y.log('verify-code ' + r.status + ', fields ' + Object.keys(r.data || {}).join(',') + ', auth.status ' + (r.data && r.data.auth && r.data.auth.status));
+      console.info('[Yaad] verify-code (' + p + '): status ' + r.status + ', fields ' + Object.keys(r.data || {}).join(',') + ', token ' + (r.data && r.data.token ? 'received' : 'MISSING'));
+      if (!await signIn(r.data, { email: email, name: p === 'reg' ? clean($('reg-name').value) : null })) {
+        if (p === 'reg') { btn.disabled = false; continueToSignIn(email); return; }
+        throw new Y.ApiError(0, 'سرور توکن ورود رو برنگردوند :((((', false);
+      }
+      say(p + '-msg', 'ورود موفقیت آمیز بود!');
       window.location.assign('my-sofre.html');
     } catch (x) { say(p + '-msg', errText(x), true); btn.disabled = false; }
   }
+
+  /* Back button after signing in restores a frozen page: unlock it and close the form. */
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    document.querySelectorAll('#register-form [type=submit], #signin-form [type=submit]').forEach(function (b) { b.disabled = false; });
+    if (!Y.auth.token) return;
+    ['reg', 'in'].forEach(function (p) { resetCooldown(p); say(p + '-msg', ''); });
+    $('register-form').reset(); $('signin-form').reset();
+    var m = window.bootstrap && bootstrap.Modal.getInstance($('accountmodal')); if (m) m.hide();
+  });
 
   ['reg', 'in'].forEach(function (p) {
     $(p + '-code').addEventListener('input', function (e) {   // ۱۲۳۴۵۶ -> 123456

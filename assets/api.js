@@ -29,6 +29,15 @@
     }
   };
   var Y = window.Yaad = { config: C };
+  /* Login trail kept across pages (never the token). Read it with: localStorage.getItem('yaad.log') */
+  Y.log = function (event) {
+    try {
+      var list = JSON.parse(localStorage.getItem('yaad.log') || '[]');
+      list.push(new Date().toISOString().slice(11, 19) + ' ' + location.origin + location.pathname + ' ' + event + ' | token saved: ' + !!store.get(TK));
+      localStorage.setItem('yaad.log', JSON.stringify(list.slice(-40)));
+    } catch (e) {}
+  };
+  Y.log('page opened');
 
   /* ---- mapped account data ---- */
   function normalizeUser(user, fallback) {
@@ -54,18 +63,29 @@
     get name() { return this.user.name; },
     save: function (token, user, fallback) {
       if (!token) return false;
+      var isNew = store.get(TK) !== token;
       store.set(TK, token);
+      if (isNew) Y.log('login saved');
       store.set(UK, JSON.stringify(normalizeUser(user, fallback)));
       document.dispatchEvent(new Event('yaad:signedin'));
       return true;
     },
     saveResponse: function (data, fallback) {
       data = data && typeof data === 'object' ? data : {};
-      var user = data.user && typeof data.user === 'object' ? data.user : data;
+      var user = (data.auth && data.auth.user) || data.user || data;   // the API returns the account in auth.user
       return this.save(data.token, user, fallback);
     },
+    /* Every API response says who the server thinks we are: keep the saved account equal to it. */
+    sync: function (user) {
+      if (!user || !store.get(TK)) return;
+      var current = this.user, next = JSON.stringify(normalizeUser(user, current));
+      if (next === JSON.stringify(current)) return;   // announce real changes only
+      store.set(UK, next);
+      document.dispatchEvent(new Event('yaad:signedin'));
+    },
     /* Sign out / delete account / invalid token: forget everything about the user (both storages). */
-    clear: function () {
+    clear: function (reason) {
+      Y.log('login removed: ' + (reason || 'unknown'));
       store.del(TK); store.del(UK);
       try { Object.keys(localStorage).concat(Object.keys(sessionStorage)).forEach(function (k) {
         if (/^yaad\.(token|user|checked|letters|l\.)/.test(k)) { localStorage.removeItem(k); sessionStorage.removeItem(k); }
@@ -91,8 +111,13 @@
     var headers = { Accept: 'application/json' }, init = { method: opts.method || 'GET', headers: headers };
     if (opts.cache) init.cache = opts.cache;
     if (opts.body !== undefined) { headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
-    if (opts.auth && Y.auth.token) headers.Authorization = 'Token ' + Y.auth.token;
-    var sentToken = opts.auth ? Y.auth.token : null;
+    /* The token goes with every request, so all pages ask as the same user. The login steps are the exception:
+       a dead token there would make the server refuse the sign-in itself. */
+    var useAuth = opts.auth !== false && !opts.token && !/^\/v1\/auth\/(register|signin|verify-code)\//.test(path);
+    var needsAuth = /^\/v1\/(my-sofre|auth\/(change-name|signout|delete-account))\//.test(path);
+    if (useAuth && Y.auth.token) headers.Authorization = 'Token ' + Y.auth.token;
+    if (opts.token) headers.Authorization = 'Token ' + opts.token;   // checking a new token before saving it
+    var sentToken = useAuth ? Y.auth.token : null;
     var res, requestStartedAt = performance.now(), responseReceivedAt, lastErr = null;
     var base = String(C.apiBase || '').replace(/\/$/, ''), bases = [base], alt = altBase(base);
     if (alt) bases.push(alt);   // localhost <-> 127.0.0.1 (IPv4/IPv6 quirks of local servers)
@@ -110,6 +135,11 @@
     }
     var data = null;
     if (res.status !== 204) { try { data = await res.json(); } catch (e) {} }
+    /* data.auth = {status, user}. It only describes us if this request carried the token we still hold. */
+    var info = data && data.auth;
+    if (info && sentToken && Y.auth.token === sentToken) {
+      if (info.status) Y.auth.sync(info.user);   // "false" never signs out: only a 401 from change-name does
+    }
     if (res.ok) {
       if (data && typeof data === 'object' && (data.server_time || data.local_time || data.local_now || data.sal_tahvil_time)) {
         Y.clock.sync(data, requestStartedAt, responseReceivedAt, path);
@@ -118,7 +148,9 @@
     }
     /* A 401 from one endpoint is not proof that the token is dead: confirm it before signing out. */
     var sessionValid = false;
-    if (res.status === 401 && opts.auth && sentToken && Y.auth.token === sentToken) {
+    /* Another request already dropped or replaced this token while we were waiting: just ask again. */
+    if (res.status === 401 && sentToken && Y.auth.token !== sentToken && !needsAuth) return Y.api(path, opts);
+    if (res.status === 401 && sentToken && Y.auth.token === sentToken) {
       var dead = path === '/v1/auth/change-name/' && init.method === 'GET';
       if (!dead) {
         try {
@@ -128,23 +160,14 @@
           sessionValid = probe.ok;
         } catch (e) { /* cannot check: keep the session */ }
       }
-      if (dead && Y.auth.token === sentToken) Y.auth.clear();
+      if (dead && Y.auth.token === sentToken) Y.auth.clear('server answered 401 on ' + path);
+      if (dead && !needsAuth) return Y.api(path, Object.assign({}, opts, { auth: false }));   // public data: ask again as a visitor
       console.warn('[Yaad] 401 from ' + path + (dead ? ': the server rejects this token' : ': session kept, check this endpoint on the backend'));
     }
     var d = data && typeof data.detail === 'string' && data.detail;
     var err = new ApiError(res.status, d || (res.status >= 500 ? 'مشکلی در سرور پیش اومد؛ بعداً دوباره تلاش کن.' : DEFAULTS[res.status] || 'خطایی رخ داد.'), false);
     err.sessionValid = sessionValid;
     throw err;
-  };
-
-  /* For endpoints that work with or without sign-in: send the token when there is one.
-     If the server says it is dead (Y.api has then signed us out), repeat as anonymous. */
-  Y.publicApi = async function (path, opts) {
-    try { return await Y.api(path, Object.assign({}, opts, { auth: true })); }
-    catch (x) {
-      if (x.status !== 401 || Y.auth.token) throw x;
-      return Y.api(path, Object.assign({}, opts, { auth: false }));
-    }
   };
 
   /* ---- session check: ask the server whenever needed, retry while it can't answer (like the timer) ---- */

@@ -38,9 +38,9 @@
   /* ---- sign out (POST /v1/auth/signout/) ---- */
   var signingOut = false;
   async function signOut() {
-    if (signingOut) return; signingOut = true;
+    if (signingOut) return; signingOut = true; Y.leaving = true;
     try { await Y.api('/v1/auth/signout/', { method: 'POST', auth: true }); } catch (e) { /* 401 = already signed out: same result */ }
-    Y.auth.clear();
+    Y.auth.clear('logout button');
     window.location.assign('index.html');
   }
 
@@ -72,7 +72,8 @@
     refresh(); if (e.persisted && !signed()) wipeUi();
   });
   /* Confirm the session on page load and every time it matters again */
-  oc.addEventListener('show.bs.offcanvas', function () { Y.checkSession(); });
+  oc.addEventListener('show.bs.offcanvas', function () { refresh(); Y.checkSession(); });   // paint from what is saved right now
+  ['focus', 'visibilitychange'].forEach(function (name) { window.addEventListener(name, refresh); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) Y.checkSession(); });
   window.addEventListener('online', function () { Y.checkSession(); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) Y.checkSession(); });
@@ -127,10 +128,10 @@
   $('pf-delete').addEventListener('click', function () { $('pf-name-form').hidden = true; say(''); $('pf-delete-box').hidden = false; });
   $('pf-delete-no').addEventListener('click', function () { $('pf-delete-box').hidden = true; });
   $('pf-delete-yes').addEventListener('click', async function () {
-    var btn = this; btn.disabled = true;
+    var btn = this; btn.disabled = true; Y.leaving = true;
     try {
       await Y.api('/v1/auth/delete-account/', { method: 'POST', auth: true });
-      Y.auth.clear(); window.location.assign('index.html');
-    } catch (x) { say(errText(x), true); btn.disabled = false; }
+      Y.auth.clear('account deleted'); window.location.assign('index.html');
+    } catch (x) { Y.leaving = false; say(errText(x), true); btn.disabled = false; }
   });
 })();

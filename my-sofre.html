@@ -18,16 +18,16 @@
     <link rel="preload" href="assets/fonts/unixel-Regular.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="assets/imgs/sofre.png" as="image" fetchpriority="high">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css" integrity="sha384-fFMX5LqaHoT6olm8r/JTe3Dg4+vFEFXrVlhIo8IGs96iA+JhgKLLYwY4y2fHeyMY" crossorigin="anonymous">
-    <link rel="stylesheet" href="assets/styles/common.css">
-    <link rel="stylesheet" href="assets/styles/sofre.css">
+    <link rel="stylesheet" href="assets/styles/common.css?v=6">
+    <link rel="stylesheet" href="assets/styles/sofre.css?v=6">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous" defer></script>
-    <script src="assets/config.js" defer></script>
-    <script src="assets/api.js" defer></script>
-    <script src="assets/common.js" defer></script>
-    <script src="assets/auth.js" defer></script>
-    <script src="assets/nav.js" defer></script>
-    <script src="assets/scripts.js" defer></script>
+    <script src="assets/config.js?v=6" defer></script>
+    <script src="assets/api.js?v=6" defer></script>
+    <script src="assets/common.js?v=6" defer></script>
+    <script src="assets/auth.js?v=6" defer></script>
+    <script src="assets/nav.js?v=6" defer></script>
+    <script src="assets/scripts.js?v=6" defer></script>
 </head>
 <body data-sofre-mode="mine">
 <button class="menu-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#navcanvas" aria-controls="navcanvas" aria-label="باز کردن منو"><i class="bi bi-list" aria-hidden="true"></i></button>
@@ -57,7 +57,7 @@
 
 
 <span class="timer" dir="ltr" id="timer" role="timer"><span id="timer-main">--:--:--</span> <span class="sec-timer" id="timer-sec">:--</span></span>
-<span class="fw-bolder fs-5">تا سال تحویل و باز شدن نامه هات</span>
+<span class="fw-bolder fs-5">تا سال تحویل و باز شدن نامه هات!</span>
 
 
 
@@ -87,7 +87,7 @@
         <label for="fn">اسم فرستنده</label>
         <input type="text" id="fn" name="name" maxlength="40" required autocomplete="name" placeholder="مثلاً: عباس">
         <label for="ft">متن نامه</label>
-        <textarea id="ft" name="text" maxlength="800" required aria-required="true" dir="auto" placeholder="">عیدت مبارک!...</textarea>
+        <textarea id="ft" name="text" maxlength="800" required aria-required="true" dir="auto" placeholder="عیدت مبارک!..."></textarea>
         <label class="chk"><input type="checkbox" id="fa" name="anonymous"> ارسال ناشناس</label>
         <p class="err" id="err" role="alert"></p>
         <div class="row"><button type="button" class="btns ghost" id="fc">انصراف</button><button type="submit" class="btns" id="fs">ارسال نامه</button></div>
@@ -175,7 +175,7 @@
             <div class="modal-body text-center">
                 <h2 class="fw-bolder text-support fs-4 d-block" id="donateTitle">مرسی بابت حمایتت!</h2>
                 <span class="text-transfer fs-5 d-block mb-3" id="donateStatus" role="status" aria-live="polite">درحال انتقال…</span>
-                <button type="button" class="btns" data-bs-dismiss="modal">انصراف</button>
+                <button type="button" class="btns" data-bs-dismiss="modal">پشیمون شدم!</button>
             </div>
         </div>
     </div>

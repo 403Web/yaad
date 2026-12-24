@@ -104,7 +104,7 @@
       }
       busy = true; btn.disabled = true; var label = btn.textContent; btn.textContent = 'در حال جستجو…';
       try {
-        await Yaad.publicApi('/v1/sofre/' + encodeURIComponent(input.value) + '/');
+        await Yaad.api('/v1/sofre/' + encodeURIComponent(input.value) + '/');
         window.location.assign('sofre.html?public_ref=' + encodeURIComponent(input.value));
         return;
       } catch (x) {
