@@ -3,14 +3,14 @@
   'use strict';
   var Y = window.Yaad; if (!Y) return;
   var $ = function (id) { return document.getElementById(id); };
-  var fa = function (n) { return Number(n).toLocaleString('fa-IR'); };
+  var fa = function (n) { return Number(n).toLocaleString(window.YaadLang.locale); };
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   /* ---- buttons that mean "my table": open the modal when signed out, go to the table when signed in ---- */
   function applyState() {
     var signed = !!Y.auth.token;
-    var link = $('create-link'); if (link) link.textContent = signed ? 'سفره من' : 'سفره خودت رو بچین!';
-    var cta = $('cta'); if (cta && cta.hasAttribute('data-account-trigger')) cta.textContent = signed ? 'سفره من' : 'سفره تو';
+    var link = $('create-link'); if (link) link.textContent = tr(signed ? 'سفره من' : 'سفره خودت رو بچین!');
+    var cta = $('cta'); if (cta && cta.hasAttribute('data-account-trigger')) cta.textContent = tr(signed ? 'سفره من' : 'سفره تو');
     document.querySelectorAll('[data-account-trigger]').forEach(function (el) {
       if (signed && el.hasAttribute('data-bs-toggle')) {
         el.setAttribute('data-modal-target', el.getAttribute('data-bs-target'));
@@ -33,7 +33,7 @@
 
   /* ---- modal forms (register + sign in) ---- */
   if (!$('register-form')) return;
-  var say = function (id, text, bad) { var e = $(id); e.textContent = text || ''; e.className = 'form-msg small fw-bold mb-3 ' + (bad ? 'text-danger' : 'text-success'); };
+  var say = function (id, text, bad) { var e = $(id); e.textContent = tr(text || ''); e.className = 'form-msg small fw-bold mb-3 ' + (bad ? 'text-danger' : 'text-success'); };
 
   /* Persian keyboards: Persian/Arabic digits and invisible characters must not break the email or the code */
   var DIGITS = { '۰': 0, '۱': 1, '۲': 2, '۳': 3, '۴': 4, '۵': 5, '۶': 6, '۷': 7, '۸': 8, '۹': 9, '٠': 0, '١': 1, '٢': 2, '٣': 3, '٤': 4, '٥': 5, '٦': 6, '٧': 7, '٨': 8, '٩': 9 };
@@ -43,16 +43,16 @@
 
   /* Server messages are English: translate the known ones, never show raw English to the user */
   var KNOWN = {
-    'Invalid or expired code.': 'کد نامعتبر یا منقضی شده.',
-    'Code has expired.': 'کد منقضی شده.',
-    'Too many attempts.': 'تلاش‌های زیاد؛ کمی بعد دوباره امتحان کن.',
+    'Invalid or expired code.': 'این کد یا اشتباهه یا باطل شده :(',
+    'Code has expired.': 'کدت باطل شده :( یدونه جدیدشو بگیر',
+    'Too many attempts.': 'یه چند دیقه وایسا زیاد تلاش کردی',
     'Invalid code.': 'کد نامعتبر است.'
   };
   var errText = function (x) {
-    if (x.status === 429) return 'درخواست‌ها زیاد بود؛ کمی بعد دوباره تلاش کن.';
+    if (x.status === 429) return 'یه چند دیقه وایسا زیاد تلاش کردی';
     var m = x.message || '';
     if (KNOWN[m]) return KNOWN[m];
-    return /[A-Za-z]/.test(m) && !/[\u0600-\u06FF]/.test(m) ? 'مشکلی پیش اومد؛ دوباره تلاش کن.' : m;
+    return /[A-Za-z]/.test(m) && !/[\u0600-\u06FF]/.test(m) ? 'مشکلی داریم :( بعدا دوباره تلاش کن' : m;
   };
 
   var P = { reg: { sentTo: null, iv: null }, in: { sentTo: null, iv: null } };
@@ -60,9 +60,9 @@
     var btn = $(p + '-send'), st = P[p];
     var label = btn.getAttribute('data-label') || btn.textContent; btn.setAttribute('data-label', label);
     clearInterval(st.iv);
-    var left = secs; btn.disabled = true; btn.textContent = fa(left) + ' ثانیه';
+    var left = secs; btn.disabled = true; btn.textContent = tr('{n} ثانیه').replace('{n}', fa(left));
     st.iv = setInterval(function () {
-      left--; if (left <= 0) { clearInterval(st.iv); btn.disabled = false; btn.textContent = label; } else btn.textContent = fa(left) + ' ثانیه';
+      left--; if (left <= 0) { clearInterval(st.iv); btn.disabled = false; btn.textContent = label; } else btn.textContent = tr('{n} ثانیه').replace('{n}', fa(left));
     }, 1000);
   }
   function resetCooldown(p) {   // a different email needs its own code: unlock "send code" right away
@@ -72,7 +72,7 @@
   }
 
   function check(p, needCode) {   // -> first problem as {id, text}, or null
-    if (p === 'reg' && !clean($('reg-name').value)) return { id: 'reg-name', text: 'اول اسمت رو بنویس.' };
+    if (p === 'reg' && !clean($('reg-name').value)) return { id: 'reg-name', text: 'اسمتو نگفتی که!' };
     if (!EMAIL.test(clean($(p + '-email').value))) return { id: p + '-email', text: clean($(p + '-email').value) ? 'ایمیلت درست نیست.' : 'ایمیلت رو بنویس.' };
     if (needCode && asciiDigits(clean($(p + '-code').value)).length !== 6) return { id: p + '-code', text: 'کد تایید باید ۶ کاراکتر باشه.' };
     return null;
@@ -101,7 +101,7 @@
     $('in-email').value = email;
     bootstrap.Tab.getOrCreateInstance($('tab-signin')).show();
     sendCode('in').then(function () {
-      if (P['in'].sentTo === email) say('in-msg', 'اکانتت ساخته شد؛ برای ورود، کد جدیدی که فرستادیم رو وارد کن.');
+      if (P['in'].sentTo === email) say('in-msg', 'اکانتت درست شد! برای ورود کد جدیدی ک فرستادیم رو وارد کن');
     });
   }
 
@@ -115,7 +115,7 @@
       var r = await Y.api(p === 'reg' ? '/v1/auth/register/' : '/v1/auth/signin/', { method: 'POST', body: body });
       /* Some API deployments issue the token directly from register/signin: save it when present. */
       if (await signIn(r.data, { email: email, name: p === 'reg' ? body.name : null })) {
-        say(p + '-msg', 'ورود موفقیت آمیز بود!');
+        say(p + '-msg', 'اومدی تو!');
         window.location.assign('my-sofre.html');
         return;
       }
@@ -151,7 +151,7 @@
         if (p === 'reg') { btn.disabled = false; continueToSignIn(email); return; }
         throw new Y.ApiError(0, 'سرور توکن ورود رو برنگردوند :((((', false);
       }
-      say(p + '-msg', 'ورود موفقیت آمیز بود!');
+      say(p + '-msg', 'اومدی تو!');
       window.location.assign('my-sofre.html');
     } catch (x) { say(p + '-msg', errText(x), true); btn.disabled = false; }
   }

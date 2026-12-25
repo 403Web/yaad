@@ -125,3 +125,19 @@ body { min-height: 100vh; min-height: 100dvh; }
 .support-icon:hover, .support-icon:focus-visible { background: var(--ink); color: var(--bg); outline: none; }
 .support-donate { color: var(--red); font-weight: 700; }
 @media (max-width: 400px) { .ref-code { font-size: 2.1rem; } }
+
+/* ---- language button (next to the menu button) + left-to-right layout ---- */
+.lang-btn {
+    position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 66px; z-index: 1030;
+    width: 46px; height: 46px; padding: 0; font: 700 .95rem Tahoma, sans-serif; color: var(--ink);
+    background: transparent; border: 2px solid var(--ink); border-radius: 50%; cursor: pointer;
+}
+.lang-btn:hover, .lang-btn:focus-visible { background: var(--ink); color: var(--bg); outline: none; }
+html[dir="ltr"] .menu-item, html[dir="ltr"] .pop button { text-align: left; }
+
+/* ---- top bar: menu, language and coffee share one row, page titles never sit under them ---- */
+.coffee-pic { top: calc(8px + env(safe-area-inset-top, 0px)); width: 64px; height: 64px; }
+@media (max-width: 575.98px) { .coffee-pic { width: 50px; height: 50px; top: calc(10px + env(safe-area-inset-top, 0px)); } }
+@media (max-width: 991.98px) { html body { padding-top: calc(72px + env(safe-area-inset-top, 0px)); } }
+@media (min-width: 992px) { html body h1#title, html body h1.logo-text { max-width: calc(100% - 260px); margin-left: auto; margin-right: auto; } }
+html body h1#title { overflow-wrap: anywhere; }

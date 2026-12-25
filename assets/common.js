@@ -1,7 +1,7 @@
 /* Shared by index.html, sofre.html and my-sofre.html */
 (function () {
   'use strict';
-  var fa = function (n) { return Number(n).toLocaleString('fa-IR'); };
+  var fa = function (n) { return Number(n).toLocaleString(window.YaadLang.locale); };
 
   /* ---- countdown to Nowruz, driven by server time ---- */
   var tm = document.getElementById('timer');
@@ -71,7 +71,7 @@
     var url = donate.getAttribute('data-redirect-url') || '/';   // change the target in the HTML attribute
     var status = document.getElementById('donateStatus');
     var tick = null, go = null, left = secs;
-    var paint = function () { status.textContent = 'تا ' + fa(left) + ' ثانیه‌ی دیگر منتقل می‌شی…'; };
+    var paint = function () { status.textContent = tr('تا {n} ثانیه‌ی دیگر منتقل می‌شی…').replace('{n}', fa(left)); };
     var stop = function () { clearInterval(tick); clearTimeout(go); tick = go = null; };
     donate.addEventListener('show.bs.modal', function () {
       stop(); left = secs; paint();
@@ -96,19 +96,19 @@
     var err = document.getElementById('code-error'), btn = form.querySelector('[type=submit]'), busy = false;
     form.addEventListener('submit', async function (e) {
       e.preventDefault(); if (busy) return;
-      if (!re.test(input.value)) { err.textContent = 'کد باید دقیقاً ۶ حرف بزرگ انگلیسی باشد.'; input.classList.add('is-invalid'); input.focus(); return; }
+      if (!re.test(input.value)) { err.textContent = tr('کد باید دقیقاً ۶ حرف بزرگ انگلیسی باشد.'); input.classList.add('is-invalid'); input.focus(); return; }
       var ownRef = Yaad.auth && Yaad.auth.publicRef;
       if (ownRef && String(ownRef).toUpperCase() === input.value && await Yaad.checkSession()) {
         window.location.assign('my-sofre.html');
         return;
       }
-      busy = true; btn.disabled = true; var label = btn.textContent; btn.textContent = 'در حال جستجو…';
+      busy = true; btn.disabled = true; var label = btn.textContent; btn.textContent = tr('در حال جستجو…');
       try {
         await Yaad.api('/v1/sofre/' + encodeURIComponent(input.value) + '/');
         window.location.assign('sofre.html?public_ref=' + encodeURIComponent(input.value));
         return;
       } catch (x) {
-        err.textContent = x.status === 404 ? 'سفره‌ای با این کد پیدا نشد.' : x.message;
+        err.textContent = tr(x.status === 404 ? 'این سفره رو پیدا نکردیم :(' : x.message);
         input.classList.add('is-invalid'); input.focus();
       }
       busy = false; btn.disabled = false; btn.textContent = label;

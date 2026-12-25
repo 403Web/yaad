@@ -6,7 +6,7 @@
     <title>یاد | نوروز به یاد تو</title>
     <meta name="description" content="یاد؛ سفره هفت‌سین مجازی نوروز. سفره‌ات را بچین، کد آن را برای دوستانت بفرست تا برات نامه بذارن و نامه‌ها رو با سال تحویل باز کن.">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="/">
+    <link rel="canonical" href="http://localhost:5500/">
     <link rel="icon" type="image/png" href="assets/imgs/icon.png">
     <link rel="apple-touch-icon" href="assets/imgs/icon.png">
     <meta name="theme-color" content="#d3b49d">
@@ -15,24 +15,32 @@
     <meta property="og:locale" content="fa_IR">
     <meta property="og:title" content="یاد | سفره هفت‌سین نوروزی">
     <meta property="og:description" content="نوروز برای دیگران نامه بگذار؛ سفره هفت‌سین خودت رو بچین و نامه‌های نوروزی دوستانت را دریافت کن.">
-    <meta name="twitter:card" content="summary">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta property="og:image" content="http://localhost:5500/assets/imgs/tree.png">
+    <meta property="og:image:width" content="768">
+    <meta property="og:image:height" content="580">
+    <meta name="twitter:image" content="http://localhost:5500/assets/imgs/tree.png">
+    <meta property="og:url" content="http://localhost:5500/">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"یاد","alternateName":"Yaad","inLanguage":"fa","description":"سفره هفت‌سین مجازی نوروز و نامه‌های نوروزی"}</script>
     <link rel="preload" href="assets/fonts/unixel-Regular.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="assets/imgs/tree.png" as="image" fetchpriority="high">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css" integrity="sha384-fFMX5LqaHoT6olm8r/JTe3Dg4+vFEFXrVlhIo8IGs96iA+JhgKLLYwY4y2fHeyMY" crossorigin="anonymous">
-    <link rel="stylesheet" href="assets/styles/common.css?v=6">
-    <link rel="stylesheet" href="assets/styles/index.css?v=6">
+    <script src="assets/i18n.js?v=7"></script>
+    <link rel="stylesheet" href="assets/styles/common.css?v=8">
+    <link rel="stylesheet" href="assets/styles/index.css?v=7">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous" defer></script>
-    <script src="assets/config.js?v=6" defer></script>
-    <script src="assets/api.js?v=6" defer></script>
-    <script src="assets/common.js?v=6" defer></script>
-    <script src="assets/auth.js?v=6" defer></script>
-    <script src="assets/nav.js?v=6" defer></script>
-    <script src="assets/index.js?v=6" defer></script>
+    <script src="assets/config.js?v=7" defer></script>
+    <script src="assets/api.js?v=7" defer></script>
+    <script src="assets/common.js?v=7" defer></script>
+    <script src="assets/auth.js?v=7" defer></script>
+    <script src="assets/nav.js?v=7" defer></script>
+    <script src="assets/index.js?v=7" defer></script>
 </head>
 <body dir="rtl">
 <button class="menu-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#navcanvas" aria-controls="navcanvas" aria-label="باز کردن منو"><i class="bi bi-list" aria-hidden="true"></i></button>
+<button class="lang-btn" type="button" id="lang-btn" aria-label="Switch language / تغییر زبان"></button>
+<script>document.getElementById('lang-btn').textContent = window.YaadLang.locale === 'en-US' ? 'فا' : 'EN';</script>
     <header class="hero-header">
         <h1 class="logo-text">یاد</h1>
         <p class="logo-dis text-secondary">نوروز برای دیگران نامه بذار</p>
@@ -59,7 +67,7 @@
     <i class="bi bi-heart text-light" aria-hidden="true"></i>
     <div class="d-flex justify-content-between flex-wrap column-gap-3 credits">
         <span class="text-white-50">
-            By <a href="https://github.com/toplozer" class="nav-link text-white fw-bold d-inline">Kenny</a> and <a href="https://github.com/LEMME-C00K" class="nav-link text-white fw-bold d-inline">theCOOK</a>
+            By <a href="https://github.com/LEMME-C00K" class="nav-link text-white fw-bold d-inline">theCOOK</a> and <a href="" class="nav-link text-white fw-bold d-inline">[[hyperlink blocked]]</a>
         </span>
         <a href="#staticBackdrop" role="button" data-bs-toggle="modal" data-bs-target="#staticBackdrop" class="text-white-50 text-decoration-none">Buy us a coffee!</a>
     </div>
@@ -71,7 +79,7 @@
     </span>
 </footer>
 
-    <a href="#staticBackdrop" role="button" data-bs-toggle="modal" data-bs-target="#staticBackdrop" class="coffee-pic" aria-label="حمایت از ما با خرید یک قهوه">
+    <a href="#staticBackdrop" role="button" data-bs-toggle="modal" data-bs-target="#staticBackdrop" class="coffee-pic" aria-label="یه قهوه مهمونمون می‌کنی؟">
     <img src="assets/imgs/coffee.png" class="coffee-img" alt="" width="85" height="85" loading="lazy" decoding="async">
 </a>
 
@@ -81,7 +89,7 @@
             <div class="modal-body text-center">
                 <h2 class="fw-bolder text-support fs-4 d-block" id="donateTitle">مرسی بابت حمایتت!</h2>
                 <span class="text-transfer fs-5 d-block mb-3" id="donateStatus" role="status" aria-live="polite">درحال انتقال…</span>
-                <button type="button" class="btns" data-bs-dismiss="modal">پشیمون شدم!</button>
+                <button type="button" class="btns" data-bs-dismiss="modal">نه بابا دستم خورد</button>
             </div>
         </div>
     </div>
@@ -148,7 +156,7 @@
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title fs-5" id="findTitle">کد سفره دوستت رو وارد کن</h2>
+                <h2 class="modal-title fs-5" id="findTitle">کد سفره دوستتو بده</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
             </div>
             <div class="modal-body">
@@ -212,10 +220,10 @@
                     </div>
                 </form>
                 <div id="pf-delete-box" class="profile-box" hidden>
-                    <p class="fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill text-danger me-2" aria-hidden="true"></i>مطمئنی؟ اکانتت برای همیشه حذف می‌شه و برگشتی نداره.</p>
+                    <p class="fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill text-danger me-2" aria-hidden="true"></i>جدی؟ اکانتت پاک شه دیگه برنمیگرده ها :(</p>
                     <div class="d-flex justify-content-end gap-2">
-                        <button type="button" class="btn btn-secondary" id="pf-delete-no">نه، پشیمون شدم</button>
-                        <button type="button" class="btn btn-danger" id="pf-delete-yes">آره، حذف کن</button>
+                        <button type="button" class="btn btn-secondary" id="pf-delete-no">نه بابا، شوخی کردم</button>
+                        <button type="button" class="btn btn-danger" id="pf-delete-yes">آره، پاکش کن</button>
                     </div>
                 </div>
                 <div class="form-msg small fw-bold mb-2" id="pf-msg" role="status" aria-live="polite"></div>
@@ -242,12 +250,13 @@
                     <a class="support-icon" id="sp-telegram" href="https://t.me/" target="_blank" rel="noopener noreferrer" aria-label="تلگرام"><i class="bi bi-telegram" aria-hidden="true"></i></a>
                     <a class="support-icon" id="sp-email" href="mailto:" aria-label="ایمیل"><i class="bi bi-envelope-fill" aria-hidden="true"></i></a>
                 </div>
-                <p class="fs-5 fw-bold my-3">بهمون یه پیام یا پیشنهاد بده یا مشکلی دیدی گزارش کن!</p>
+                <p class="fs-5 fw-bold my-3">حرفی، ایده‌ای، گیر و گوری؟ بگو بهمون!</p>
                 <a class="support-donate" id="sp-donate" href="#staticBackdrop" role="button">حمایت از ما</a>
             </div>
         </div>
     </div>
 </div>
 
+<script>window.YaadLang.apply();</script>
 </body>
 </html>

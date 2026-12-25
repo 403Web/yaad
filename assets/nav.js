@@ -30,9 +30,9 @@
 
   /* ---- errors: never show raw English from the server ---- */
   function errText(x) {
-    if (x.status === 429) return 'درخواست‌ها زیاد بود؛ کمی بعد دوباره تلاش کن.';
+    if (x.status === 429) return 'یه چند دیقه وایسا زیاد تلاش کردی';
     var m = x.message || '';
-    return /[A-Za-z]/.test(m) && !/[\u0600-\u06FF]/.test(m) ? 'مشکلی پیش اومد؛ دوباره تلاش کن.' : m;
+    return /[A-Za-z]/.test(m) && !/[\u0600-\u06FF]/.test(m) ? 'مشکلی داریم :( بعدا دوباره تلاش کن' : m;
   }
 
   /* ---- sign out (POST /v1/auth/signout/) ---- */
@@ -86,7 +86,7 @@
   $('sp-donate').addEventListener('click', function (e) { e.preventDefault(); showModal('#staticBackdrop'); });
 
   /* ---- account modal ---- */
-  var say = function (text, bad) { var e = $('pf-msg'); e.textContent = text || ''; e.className = 'form-msg small fw-bold mb-2 ' + (bad ? 'text-danger' : 'text-success'); };
+  var say = function (text, bad) { var e = $('pf-msg'); e.textContent = tr(text || ''); e.className = 'form-msg small fw-bold mb-2 ' + (bad ? 'text-danger' : 'text-success'); };
   function paint(u) {
     $('pf-name').textContent = u.name || '—';
     $('pf-email').textContent = u.email || '—';
@@ -119,7 +119,7 @@
       var r = await Y.api('/v1/auth/change-name/', { method: 'POST', body: { name: name }, auth: true });
       var u = Y.auth.user;   // the cached name changes only here, after the server accepted it
       Y.auth.save(Y.auth.token, { id: u.id, email: u.email, public_ref: u.public_ref, name: (r.data && r.data.name) || name });
-      paint(Y.auth.user); $('pf-name-form').hidden = true; say('نامت با موفقیت عوض شد.');
+      paint(Y.auth.user); $('pf-name-form').hidden = true; say('اسم جدیدت مبارک!');
     } catch (x) { say(errText(x), true); }
     btn.disabled = false;
   });

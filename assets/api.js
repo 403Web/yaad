@@ -96,7 +96,7 @@
 
   /* ---- requests ---- */
   var DEFAULTS = { 400: 'درخواست نامعتبر است.', 401: 'لطفاً دوباره وارد شو.', 403: 'اجازه‌ی این کار رو نداری.', 404: 'پیدا نشد.',
-                   429: 'درخواست‌ها زیاد بود؛ کمی بعد دوباره تلاش کن.' };
+                   429: 'یه چند دیقه وایسا زیاد تلاش کردی' };
   function ApiError(status, message, network) { this.status = status; this.message = message; this.network = !!network; }
   Y.ApiError = ApiError;
 
@@ -131,7 +131,7 @@
     if (!res) {
       console.warn('[Yaad] cannot reach ' + bases.join(' or ') + path + ' from ' + location.origin +
         ' - is the backend running, and does its CORS setting allow this origin and the Authorization header?', lastErr);
-      throw new ApiError(0, 'ارتباط با سرور برقرار نشد؛ اتصال اینترنتت رو بررسی کن.', true);
+      throw new ApiError(0, 'نمیتونیم به سرور وصل بشیم :( نتتو یه چک بکن', true);
     }
     var data = null;
     if (res.status !== 204) { try { data = await res.json(); } catch (e) {} }
@@ -165,7 +165,7 @@
       console.warn('[Yaad] 401 from ' + path + (dead ? ': the server rejects this token' : ': session kept, check this endpoint on the backend'));
     }
     var d = data && typeof data.detail === 'string' && data.detail;
-    var err = new ApiError(res.status, d || (res.status >= 500 ? 'مشکلی در سرور پیش اومد؛ بعداً دوباره تلاش کن.' : DEFAULTS[res.status] || 'خطایی رخ داد.'), false);
+    var err = new ApiError(res.status, d || (res.status >= 500 ? 'یه مشکل داریم تقصیر ماست :( یکم صبر کن' : DEFAULTS[res.status] || 'خطایی رخ داد.'), false);
     err.sessionValid = sessionValid;
     throw err;
   };

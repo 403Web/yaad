@@ -1,5 +1,5 @@
 /* Table page: loads the table from the API, shows envelopes, lets visitors write letters. */
-const $=s=>document.getElementById(s),fa=n=>Number(n).toLocaleString('fa-IR'),Y=window.Yaad;
+const $=s=>document.getElementById(s),fa=n=>Number(n).toLocaleString(window.YaadLang.locale),Y=window.Yaad;
 const K=matchMedia('(prefers-reduced-motion:reduce)').matches?.01:1,wait=ms=>new Promise(r=>setTimeout(r,ms*K));
 const SLOTS=[[82,62,20],[79,57,-8],[84.5,66,8]],MAX=14; // visual centres, % of the photo
 let letters=[],ready=false,busy=false,fresh=false,mode='public',ref='',sofre=null,failed=false;
@@ -7,11 +7,11 @@ const OWNER_PAGE=document.body.dataset.sofreMode==='mine';
 const REF=/^[A-Za-z0-9_-]{1,64}$/;
 /* ---------- rendering ---------- */
 const canRead=()=>mode==='owner'&&(!Y.config.lockLettersUntilNowruz||Y.isNowruz());
-const fmtDate=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleDateString('fa-IR',{month:'long',day:'numeric'})};
+const fmtDate=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleDateString(window.YaadLang.locale,{month:'long',day:'numeric'})};
 function slot(i,n){if(n<=3||i<3)return SLOTS[i]||SLOTS[0];return[81+((i*7)%7)-3,62+((i*5)%7)-3,((i*37)%44)-22]}
 function setStatus(text,retry){
-  const st=$('status');st.textContent=text;
-  if(retry){const b=document.createElement('button');b.type='button';b.className='btns ghost ms-2';b.textContent='تلاش دوباره';b.onclick=()=>load();st.append(' ',b)}
+  const st=$('status');st.textContent=tr(text);
+  if(retry){const b=document.createElement('button');b.type='button';b.className='btns ghost ms-2';b.textContent=tr('تلاش دوباره');b.onclick=()=>load();st.append(' ',b)}
 }
 function render(){
   const n=letters.length,L=$('layer');L.textContent='';
@@ -25,15 +25,15 @@ function render(){
   fresh=false;
   $('zone').hidden=!n;
   if(ready){
-    setStatus(n?(mode==='owner'?`${fa(n)} نامه برات گذاشتن!`:`${fa(n)} نامه روی این سفره گذاشتن!`):(mode==='owner'?'هنوز کسی برات نامه نذاشته :( لینک سفره‌ات رو برای دوستات بفرست!':'هنوز کسی نامه نذاشته :( '));
+    setStatus(n?(mode==='owner'?tr('{n} نامه برات گذاشتن!').replace('{n}',fa(n)):tr('{n} نامه روی این سفره گذاشتن!').replace('{n}',fa(n))):(mode==='owner'?'هنوز کسی برات نامه نذاشته :( لینک سفره‌ات رو برای دوستات بفرست!':'هنوز کسی نامه نذاشته :( '));
   }
   const p=$('pop');p.textContent='';
   const h=document.createElement('h2');
-  h.textContent=mode==='owner'?(canRead()?'نامه‌ها؛ یکی را بخوان':'نامه‌ها با سال تحویل باز می‌شن'):'کسانی که نامه گذاشتن';p.append(h);
+  h.textContent=tr(mode==='owner'?(canRead()?'نامه‌ها؛ یکی را بخوان':'نامه‌ها با سال تحویل باز می‌شن'):'کسانی که نامه گذاشتن');p.append(h);
   [...letters].reverse().forEach(l=>{
     const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');
     const nm=document.createElement('span');
-    if(l.anon||!l.name){nm.textContent='ناشناس';nm.className='an'}else{const bd=document.createElement('bdi');bd.textContent=l.name;nm.append(bd)}
+    if(l.anon||!l.name){nm.textContent=tr('ناشناس');nm.className='an'}else{const bd=document.createElement('bdi');bd.textContent=l.name;nm.append(bd)}
     const dt=document.createElement('span');dt.className='d';dt.textContent=fmtDate(l.date);
     b.append(nm,dt);b.onclick=()=>{showPop(false);openRead(l)};p.append(b);
   });
@@ -48,7 +48,7 @@ z.addEventListener('click',()=>showPop($('pop').hidden));
 document.addEventListener('click',e=>{if(!e.target.closest('#pop,#zone'))showPop(false)});
 document.addEventListener('yaad:nowruz',render);
 
-function toast(t,bad){const e=$('toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='toast',4200)}
+function toast(t,bad){const e=$('toast');e.textContent=tr(t);e.className='toast on'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='toast',4200)}
 
 /* ---------- scene (envelope animation) ---------- */
 const S=$('scene');let sceneOpen=false;
@@ -75,7 +75,7 @@ function openRead(l){
   if(typeof l.text!=='string')return toast('این نامه هنوز در دسترس نیست.',true);
   $('form').hidden=true;$('read').hidden=false;$('err').textContent='';
   const anon=l.anon||!l.name;
-  $('rf').textContent=anon?'از طرف: ناشناس':'از طرف: ';
+  $('rf').textContent=anon?tr('از طرف: ناشناس'):tr('از طرف:')+' ';
   if(!anon){const b=document.createElement('bdi');b.textContent=l.name;$('rf').append(b)}
   $('rt').textContent=l.text;openScene();
 }
@@ -92,7 +92,7 @@ const isAnonName=v=>/^(ناشناس|anonymous)$/i.test(v.trim());
 let savedName='';
 function setAnon(on){
   const f=$('fn');
-  if(on){if(!isAnonName(f.value))savedName=f.value;f.value='ناشناس';f.readOnly=true;$('fa').checked=true}
+  if(on){if(!isAnonName(f.value))savedName=f.value;f.value=tr('ناشناس');f.readOnly=true;$('fa').checked=true}
   else{f.readOnly=false;f.value=savedName;savedName='';$('fa').checked=false}
   syncSend();
 }
@@ -103,20 +103,20 @@ $('form').addEventListener('submit',async e=>{
   e.preventDefault();if(busy)return;
   const anon=$('fa').checked||isAnonName($('fn').value),name=anon?'ناشناس':$('fn').value.trim().slice(0,40),text=$('ft').value.trim().slice(0,800);
   const er=$('err');
-  if(!anon&&!name){er.textContent='لطفاً نام خود را بنویسید یا گزینه «ارسال ناشناس» را بزنید.';$('fn').focus();return}
-  if(!text){er.textContent='نوشتن متن نامه الزامی است.';$('ft').classList.add('bad');$('ft').focus();return}
-  if(text.length<3){er.textContent='متن نامه کمی کوتاه است؛ چند کلمه‌ی دیگر بنویسید.';$('ft').classList.add('bad');$('ft').focus();return}
-  er.textContent='';busy=true;$('fs').disabled=true;$('fs').textContent='در حال ارسال…';
+  if(!anon&&!name){er.textContent=tr('اسمتو بنویس یا ارسال ناشناس رو بزن');$('fn').focus();return}
+  if(!text){er.textContent=tr('یه چیزی بنویس دیگه :(');$('ft').classList.add('bad');$('ft').focus();return}
+  if(text.length<3){er.textContent=tr('همین؟ یکم بیشتر بنویس :(');$('ft').classList.add('bad');$('ft').focus();return}
+  er.textContent='';busy=true;$('fs').disabled=true;$('fs').textContent=tr('داره میاد پیشمون...');
   let ok=true;
   try{await Y.api('/v1/sofre/'+encodeURIComponent(ref)+'/',{method:'POST',body:{name,content:text,anonymous:anon}})}
-  catch(x){ok=false;er.textContent=x.status===404?'این سفره دیگه وجود نداره.':x.message}
+  catch(x){ok=false;er.textContent=tr(x.status===404?'این سفره دیگه وجود نداره.':x.message)}
   if(ok){
     await closeScene(true);
     const refreshed=await refresh();
-    toast(refreshed?'نامه نوروزی شما با موفقیت به سفره هفت سین اضافه شد!':'نامه ارسال شد، اما به‌روزرسانی سفره ناموفق بود.',!refreshed);
+    toast(refreshed?'نامت به سفره اضافه شد!':'نامت رسید، ولی نتونستیم سفره رو اپدیت کنیم :(',!refreshed);
     $('form').reset();savedName='';$('fn').readOnly=false;syncSend();
   }
-  busy=false;$('fs').textContent='ارسال نامه';syncSend();
+  busy=false;$('fs').textContent=tr('ارسال نامه');syncSend();
 });
 
 /* ---------- loading from the API ---------- */
@@ -126,15 +126,15 @@ function apply(data,asOwner){
   const was=letters.length;letters=mapLetters(data.letters);
   if(ready&&letters.length>was)fresh=true;
   const nm=sofre.name||'';
-  const h=$('title');h.textContent='هفت سین ';if(nm){const b=document.createElement('bdi');b.textContent=nm;h.append(b)}
+  const h=$('title');h.textContent=tr('هفت سین ');if(nm){const b=document.createElement('bdi');b.textContent=nm;h.append(b)}
   const sub=$('sub');sub.textContent='';
-  if(asOwner)sub.textContent='نامه‌هایی که برات گذاشتن این‌جاست';
-  else{sub.append('برای ');if(nm){const b=document.createElement('bdi');b.textContent=nm;sub.append(b)}sub.append(' یه نامه بذار')}
-  document.title=(nm?`سفره هفت‌سین ${nm}`:'سفره هفت‌سین')+' | یاد';
+  if(asOwner)sub.textContent=tr('نامه‌هایی که برات گذاشتن این‌جاست');
+  else{sub.append(tr('برای '));if(nm){const b=document.createElement('bdi');b.textContent=nm;sub.append(b)}sub.append(tr(' یه نامه بذار'))}
+  document.title=(nm?tr('سفره هفت‌سین {n}').replace('{n}',()=>nm):tr('سفره هفت‌سین'))+' '+tr('| یاد');
   const own=asOwner;
   if(ownerAuthCta)ownerAuthCta.hidden=true;
   $('cta').hidden=own;$('create-link').hidden=own;$('share').hidden=!own;
-  $('hint').textContent=own?(canRead()?'برای خوندن نامه‌ها روشون کلیک کن!':'نامه‌ها با سال تحویل باز می‌شن!'):'نامه‌ها رو فقط صاحب سفره می‌تونه بخونه.';
+  $('hint').textContent=tr(own?(canRead()?'برای خوندن نامه‌ها روشون کلیک کن!':'نامه‌ها با سال تحویل باز می‌شن!'):'نامه‌ها رو فقط صاحب سفره می‌تونه بخونه.');
   if(own){$('share-code').textContent=ref;}
   failed=false;ready=true;$('cta').disabled=false;render();
 }
@@ -149,10 +149,10 @@ function clearOwnerView(message){
   letters=[];ready=false;busy=false;fresh=false;mode='owner';ref='';sofre=null;failed=true;
   $('layer').textContent='';$('zone').hidden=true;$('pop').textContent='';$('pop').hidden=true;
   $('share').hidden=true;$('share-code').textContent='';$('cta').hidden=true;$('create-link').hidden=true;
-  $('hint').textContent='';$('title').textContent='هفت سین';$('sub').textContent='';
-  document.title='سفره هفت‌سین | یاد';
+  $('hint').textContent='';$('title').textContent=tr('هفت سین');$('sub').textContent='';
+  document.title=tr('سفره هفت‌سین | یاد');
   if(ownerAuthCta)ownerAuthCta.hidden=false;
-  setStatus(message||'برای دیدن سفره خودت، ثبت‌نام کن یا وارد شو.');
+  setStatus(message||'بیا تو یا ثبت‌نام کن تا سفره‌تو ببینی.');
 }
 async function fetchTable(){
   const params=new URLSearchParams(location.search);
@@ -187,7 +187,7 @@ async function load(attempt){
   const requestedRef=params.get('public_ref')||params.get('ref')||params.get('code');
   const hasPublicRef=!!requestedRef;
   const ownerView=OWNER_PAGE||!hasPublicRef;
-  ready=false;failed=false;if(ownerAuthCta)ownerAuthCta.hidden=true;$('cta').disabled=true;setStatus('در حال بارگذاری سفره…');
+  ready=false;failed=false;if(ownerAuthCta)ownerAuthCta.hidden=true;$('cta').disabled=true;setStatus('وایسا دارم سفره رو می‌چینم…');
   if(ownerView&&!Y.auth.token){
     clearOwnerView();showAccountModal();return;
   }
@@ -198,7 +198,7 @@ async function load(attempt){
   catch(x){
     if(ownerView){
       if(x.sessionValid){failed=true;ready=false;setStatus('وارد شدی، ولی سرور اجازه‌ی دریافت سفره رو نداد.',true);return}
-      if(x.status===401||x.ownerAccess){clearOwnerView('برای دیدن سفره خودت، ثبت‌نام کن یا وارد شو.');showAccountModal();return;}
+      if(x.status===401||x.ownerAccess){clearOwnerView('بیا تو یا ثبت‌نام کن تا سفره‌تو ببینی.');showAccountModal();return;}
       // Not a sign-in problem (server unreachable, 5xx, ...): the session is fine, so do NOT show the login modal.
       // Retry by itself a couple of times (right after login the first request can race), then offer a button.
       if(attempt<2){setStatus('در حال تلاش مجدد…');setTimeout(()=>load(attempt+1),1200*(attempt+1));return}
@@ -206,7 +206,7 @@ async function load(attempt){
       setStatus(x.message,true);return;
     }
     failed=true;ready=false;letters=[];sofre=null;ref='';$('layer').textContent='';$('zone').hidden=true;
-    setStatus(x.status===404?'سفره‌ای با این کد پیدا نشد.':x.message,x.status!==404);
+    setStatus(x.status===404?'این سفره رو پیدا نکردیم :(':x.message,x.status!==404);
     if(x.status===404){$('cta').hidden=true;$('hint').textContent='';}
   }
 }
@@ -247,13 +247,13 @@ copyButton.onclick=async()=>{
   try{
     await copyToClipboard(url);
     copyButton.innerHTML='<i class="bi bi-check-lg" aria-hidden="true"></i>';
-    copyButton.setAttribute('aria-label','لینک کپی شد');
+    copyButton.setAttribute('aria-label',tr('لینک کپی شد'));
     copyButton.classList.add('copied');
     toast('لینک سفره کپی شد! برای دوستات بفرستش.');
     clearTimeout(copyResetTimer);
     copyResetTimer=setTimeout(()=>{
       copyButton.innerHTML=originalCopyMarkup;
-      copyButton.setAttribute('aria-label','کپی لینک');
+      copyButton.setAttribute('aria-label',tr('کپی لینک'));
       copyButton.classList.remove('copied');
       copyButton.disabled=false;
     },2200);
