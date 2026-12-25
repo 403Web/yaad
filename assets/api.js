@@ -105,6 +105,60 @@
     return m ? m[1] + (m[2] === 'localhost' ? '127.0.0.1' : 'localhost') + (m[3] || '') : null;
   }
 
+  /* ---- load balancing ----
+     A tab stays on one server (kept across pages) until that server fails.
+     GET/HEAD move on to the next server; writes are sent once, so nothing is saved twice. */
+  var SK = 'yaad.server', healthy = {};
+  function servers() {
+    var list = (C.apiServers || []).length ? C.apiServers : [C.apiBase || ''];
+    list = list.map(function (s) { return String(s).replace(/\/$/, ''); });
+    if (list.length === 1 && altBase(list[0])) list.push(altBase(list[0]));
+    return list;
+  }
+  function candidates() {
+    var list = servers(), current = null;
+    try { current = sessionStorage.getItem(SK); } catch (e) {}
+    var rest = list.filter(function (s) { return s !== current; }).sort(function () { return Math.random() - 0.5; });
+    return list.indexOf(current) === -1 ? rest : [current].concat(rest);
+  }
+  function remember(server) { try { sessionStorage.setItem(SK, server); } catch (e) {} }
+  async function timedFetch(url, init, ms) {
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, ms);
+    try { return await fetch(url, Object.assign({}, init, { signal: controller.signal })); }
+    finally { clearTimeout(timer); }
+  }
+  async function findHealthy(list) {
+    for (var i = 0; i < Math.min(list.length, 3); i++) {
+      if (healthy[list[i]] > Date.now()) return list[i];
+      try {
+        var res = await timedFetch(list[i] + '/v1/healthz/', { cache: 'no-store' }, 4000);
+        if (res.ok && (await res.json()).status === 'ok') { healthy[list[i]] = Date.now() + 30000; return list[i]; }
+      } catch (e) {}
+    }
+    return list[0];
+  }
+  async function balancedFetch(path, init) {
+    var list = candidates(), method = init.method || 'GET';
+    if (method !== 'GET' && method !== 'HEAD') list = [list.length > 1 ? await findHealthy(list) : list[0]];
+    for (var i = 0; i < list.length; i++) {
+      var last = i === list.length - 1;
+      var started = performance.now();
+      try {
+        var res = await timedFetch(list[i] + path, init, last ? 70000 : 10000);
+        if ([502, 503, 504].indexOf(res.status) !== -1) {
+          delete healthy[list[i]];
+          if (!last) continue;
+        } else remember(list[i]);
+        res.startedAt = started;   // for the server clock: time of the attempt that answered
+        return res;
+      } catch (e) {
+        delete healthy[list[i]];
+        if (last) throw e;
+      }
+    }
+  }
+
   /* opts: {method, body, auth}. Resolves {status, data, url, redirected}, rejects ApiError. */
   Y.api = async function (path, opts) {
     opts = opts || {};
@@ -118,18 +172,14 @@
     if (useAuth && Y.auth.token) headers.Authorization = 'Token ' + Y.auth.token;
     if (opts.token) headers.Authorization = 'Token ' + opts.token;   // checking a new token before saving it
     var sentToken = useAuth ? Y.auth.token : null;
-    var res, requestStartedAt = performance.now(), responseReceivedAt, lastErr = null;
-    var base = String(C.apiBase || '').replace(/\/$/, ''), bases = [base], alt = altBase(base);
-    if (alt) bases.push(alt);   // localhost <-> 127.0.0.1 (IPv4/IPv6 quirks of local servers)
-    for (var bi = 0; bi < bases.length && !res; bi++) {
-      try {
-        res = await fetch(bases[bi] + path, init);
-        responseReceivedAt = performance.now();
-        if (bi > 0) C.apiBase = bases[bi];   // remember the address that works
-      } catch (e) { lastErr = e; }
-    }
+    var res, requestStartedAt, responseReceivedAt, lastErr = null;
+    try {
+      res = await balancedFetch(path, init);
+      responseReceivedAt = performance.now();
+      requestStartedAt = res.startedAt;
+    } catch (e) { lastErr = e; }
     if (!res) {
-      console.warn('[Yaad] cannot reach ' + bases.join(' or ') + path + ' from ' + location.origin +
+      console.warn('[Yaad] cannot reach ' + servers().join(' or ') + path + ' from ' + location.origin +
         ' - is the backend running, and does its CORS setting allow this origin and the Authorization header?', lastErr);
       throw new ApiError(0, 'نمیتونیم به سرور وصل بشیم :( نتتو یه چک بکن', true);
     }
@@ -154,7 +204,7 @@
       var dead = path === '/v1/auth/change-name/' && init.method === 'GET';
       if (!dead) {
         try {
-          var probe = await fetch(String(C.apiBase || '').replace(/\/$/, '') + '/v1/auth/change-name/',
+          var probe = await balancedFetch('/v1/auth/change-name/',
             { headers: { Accept: 'application/json', Authorization: 'Token ' + sentToken }, cache: 'no-store' });
           dead = probe.status === 401;
           sessionValid = probe.ok;
