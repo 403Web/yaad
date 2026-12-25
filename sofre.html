@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css" integrity="sha384-fFMX5LqaHoT6olm8r/JTe3Dg4+vFEFXrVlhIo8IGs96iA+JhgKLLYwY4y2fHeyMY" crossorigin="anonymous">
     <script src="assets/i18n.js?v=7"></script>
     <link rel="stylesheet" href="assets/styles/common.css?v=8">
-    <link rel="stylesheet" href="assets/styles/sofre.css?v=7">
+    <link rel="stylesheet" href="assets/styles/sofre.css?v=8">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous" defer></script>
     <script src="assets/config.js?v=7" defer></script>
@@ -50,12 +50,12 @@
     </div>
   </div>
   <div class="d-flex justify-content-center">
-    <p class="text-secondary-emphasis fw-bold" id="hint">برای دیدن نامه ها روشون کلیک کن!</p>
+    <p class="text-secondary-emphasis fw-bold col-10 col-md-auto text-center" id="hint">برای دیدن نامه ها روشون کلیک کن!</p>
   </div>
 </main>
-<p class="status fw-bold" id="status" aria-live="polite">وایسا دارم سفره رو می‌چینم…</p>
+<p class="status fw-bold col-10 col-md-auto text-center" id="status" aria-live="polite">وایسا دارم سفره رو می‌چینم…</p>
 <button class="btns owner-auth-cta" id="owner-auth-cta" type="button" hidden>ورود یا ثبت نام</button>
-<div class="share" id="share" hidden>
+<div class="share col-10 col-md-auto" id="share" hidden>
   <span class="fw-bold">کد سفره‌ت:</span> <bdi dir="ltr" class="share-code" id="share-code"></bdi>
   <button type="button" class="btns" id="share-copy">کپی لینک</button>
 </div>
@@ -64,7 +64,7 @@
 
 
 <span class="timer" dir="ltr" id="timer" role="timer"><span id="timer-main">--:--:--</span> <span class="sec-timer" id="timer-sec">:--</span></span>
-<span class="fw-bolder fs-5">تا سال تحویل و باز شدن نامه هات!</span>
+<span class="fw-bolder fs-5 col-10 col-md-auto text-center">تا سال تحویل و باز شدن نامه هات!</span>
 
 
 
@@ -86,7 +86,7 @@
     </span>
 </footer>
 <div class="modal fade" id="warningmodal" tabindex="-1" aria-labelledby="warningmodal-title" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered mx-4 mx-sm-auto">
         <div class="modal-content text-center">
             <div class="modal-body p-4">
                 <i class="bi bi-exclamation-triangle-fill text-warning display-4" aria-hidden="true"></i>
@@ -132,7 +132,7 @@
 
 
 <div class="modal fade" id="accountmodal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="accountTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable mx-4 mx-sm-auto">
         <div class="modal-content">
             <div class="modal-header">
                 <h2 class="modal-title fs-5" id="accountTitle">سفره تو</h2>
@@ -160,7 +160,7 @@
                                 <button type="button" class="text-primary fw-bold input-group-text" id="reg-send">ارسال کد</button>
                             </div>
                             <div class="form-msg small fw-bold mb-3" id="reg-msg" role="status" aria-live="polite"></div>
-                            <div class="d-flex justify-content-end gap-2">
+                            <div class="d-flex justify-content-end flex-wrap gap-2">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
                                 <button type="submit" class="btn btn-primary">ثبت‌نام</button>
                             </div>
@@ -176,7 +176,7 @@
                                 <button type="button" class="text-primary fw-bold input-group-text" id="in-send">ارسال کد</button>
                             </div>
                             <div class="form-msg small fw-bold mb-3" id="in-msg" role="status" aria-live="polite"></div>
-                            <div class="d-flex justify-content-end gap-2">
+                            <div class="d-flex justify-content-end flex-wrap gap-2">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
                                 <button type="submit" class="btn btn-primary">ورود</button>
                             </div>
@@ -189,8 +189,8 @@
 </div>
 
 
-<div class="modal fade p-3" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="donateTitle" aria-hidden="true" data-redirect-url="https://daramet.com/yaad" data-redirect-seconds="4">
-    <div class="modal-dialog modal-dialog-centered">
+<div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="donateTitle" aria-hidden="true" data-redirect-url="https://daramet.com/yaad" data-redirect-seconds="4">
+    <div class="modal-dialog modal-dialog-centered mx-4 mx-sm-auto">
         <div class="modal-content">
             <div class="modal-body text-center">
                 <h2 class="fw-bolder text-support fs-4 d-block" id="donateTitle">مرسی بابت حمایتت!</h2>
@@ -204,7 +204,7 @@
 
 
 <div class="modal fade" id="findmodal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="findTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable mx-4 mx-sm-auto">
         <div class="modal-content">
             <div class="modal-header">
                 <h2 class="modal-title fs-5" id="findTitle">کد سفره دوستتو بده</h2>
@@ -216,7 +216,7 @@
                     <input type="text" class="form-control form-control-lg text-center code-input" id="sofre-code" name="code" dir="ltr" maxlength="6" pattern="[A-Z]{6}" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXXXX" required aria-describedby="code-help code-error">
                     <div class="form-text" id="code-help">کد ۶ حرفیِ انگلیسی، مثل ABCDEF</div>
                     <div class="invalid-feedback" id="code-error">کد باید دقیقاً ۶ حرف بزرگ انگلیسی باشد.</div>
-                    <div class="d-flex justify-content-end gap-2 mt-3">
+                    <div class="d-flex justify-content-end flex-wrap gap-2 mt-3">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
                         <button type="submit" class="btn btn-primary">پیدا کردن</button>
                     </div>
@@ -244,7 +244,7 @@
 </div>
 
 <div class="modal fade" id="profilemodal" tabindex="-1" aria-labelledby="profileTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable mx-4 mx-sm-auto">
         <div class="modal-content">
             <div class="modal-header">
                 <h2 class="modal-title fs-5" id="profileTitle"><i class="bi bi-person-circle me-2" aria-hidden="true"></i>اکانت</h2>
@@ -265,14 +265,14 @@
                 <form id="pf-name-form" class="profile-box" novalidate hidden>
                     <label for="pf-name-input" class="fw-bold mb-1">نام جدید:</label>
                     <input type="text" class="form-control" id="pf-name-input" maxlength="40" autocomplete="name" required>
-                    <div class="d-flex justify-content-end gap-2 mt-2">
+                    <div class="d-flex justify-content-end flex-wrap gap-2 mt-2">
                         <button type="button" class="btn btn-secondary" id="pf-name-cancel">بیخیال</button>
                         <button type="submit" class="btn btn-primary" id="pf-name-save">ذخیره</button>
                     </div>
                 </form>
                 <div id="pf-delete-box" class="profile-box" hidden>
                     <p class="fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill text-danger me-2" aria-hidden="true"></i>جدی؟ اکانتت پاک شه دیگه برنمیگرده ها :(</p>
-                    <div class="d-flex justify-content-end gap-2">
+                    <div class="d-flex justify-content-end flex-wrap gap-2">
                         <button type="button" class="btn btn-secondary" id="pf-delete-no">نه بابا، شوخی کردم</button>
                         <button type="button" class="btn btn-danger" id="pf-delete-yes">بله، حذف کن</button>
                     </div>
@@ -290,7 +290,7 @@
 </div>
 
 <div class="modal fade" id="supportmodal" tabindex="-1" aria-labelledby="supportTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered mx-4 mx-sm-auto">
         <div class="modal-content">
             <div class="modal-header">
                 <h2 class="modal-title fs-5" id="supportTitle"><i class="bi bi-headset me-2" aria-hidden="true"></i>ساپورت</h2>

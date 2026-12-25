@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var EN = {
-  "یاد | نوروز به یاد تو": "Yaad | Nowruz, remembering you",
+  "یاد | نوروز به یاد تو": "Yaad | Nowruz, yaad of you",
   "یاد؛ سفره هفت‌سین مجازی نوروز. سفره‌ات را بچین، کد آن را برای دوستانت بفرست تا برات نامه بذارن و نامه‌ها رو با سال تحویل باز کن.": "Yaad: a virtual Haft-sin spread for Nowruz. Set yours up, send the code to your friends so they can leave you letters, and open them when the new year hits.",
   "یاد": "Yaad",
   "یاد | سفره هفت‌سین نوروزی": "Yaad | Nowruz Haft-sin spread",

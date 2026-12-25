@@ -636,3 +636,5 @@ h1, .sub { max-width: 100%; padding-inline: 70px; overflow-wrap: anywhere; }
 }
 @media (orientation: landscape) and (max-height: 500px) { .img-wrap { width: min(90%, 120vh); } }
 @supports (height: 100dvh) { .scene.expand .paper { --H: min(470px, 84dvh); } .pane { overflow-y: auto; } }
+/* phones: keep the open letter away from the screen edges */
+@media (max-width: 575.98px) { .scene.expand .paper { left: -4%; right: -4%; } }
