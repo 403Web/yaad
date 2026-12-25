@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: http://localhost:5500/sitemap.xml
+Sitemap: https://yaad.toplozer.workers.dev/sitemap.xml
