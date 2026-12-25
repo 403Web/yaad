@@ -8,7 +8,7 @@ window.YAAD = {
     'https://yaad-server4.onrender.com',
     'https://yaad-server5.onrender.com'
   ],
-  baseUrl: 'https://yaad.toplozer.workers.dev', // Public website origin; copied links use /sofre?public_ref=XXXXXX
+  baseUrl: 'https://yaad.403web.workers.dev', // Public website origin; copied links use /sofre?public_ref=XXXXXX
   telegramUrl: 'https://t.me/za_COOK',                  // support modal telegram links
   supportEmail: 'contact.403@gmail.com',                 // support modal email links
   lockLettersUntilNowruz: true      // owner can read letters only after the timer ends
