@@ -95,7 +95,7 @@
   "سرور توکن ورود رو قبول نکرد :( دوباره تلاش کن.": "The server didn't accept the sign-in :( Try again.",
   "اکانتت درست شد! برای ورود کد جدیدی ک فرستادیم رو وارد کن": "Your account's ready! Enter the new code we sent you to sign in",
   "اومدی تو!": "You're in!",
-  "یه ایمیل برات فرستادیم!": "We sent you an email!",
+  "یه ایمیل برات فرستادیم! اگه پیداش نکردی پوشه اسپم رو چک کن": "We sent you an email! check spam folder if you didn't find it",
   "کد رو فرستادیم؛ کدی که برات اومده رو وارد کن.": "We sent the code; type in the one you got.",
   "سرور توکن ورود رو برنگردوند :((((": "The server didn't send back a sign-in token :((((",
   "اسمت رو بنویس.": "Type your name.",

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Server health · Yaad admin</title>
+<link rel="icon" href="assets/imgs/favicon.png">
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--text:#17202a;--muted:#5d6b7a;--line:#dde3e9;--up:#15803d;--slow:#a16207;--down:#c0262d;--idle:#9aa5b1;--accent:#1d4ed8}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--card:#1a212a;--text:#e6ebf0;--muted:#93a1b0;--line:#2b3541;--up:#4ade80;--slow:#facc15;--down:#f87171;--idle:#64748b;--accent:#60a5fa}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:20px;margin:0}
+h2{font-size:15px;margin:28px 0 8px}
+p{margin:2px 0;color:var(--muted)}
+.tools{display:flex;gap:8px;align-items:center}
+select,button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+button{cursor:pointer;background:var(--accent);border-color:var(--accent);color:var(--card)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px}
+#summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:20px 0 12px}
+#summary div{padding:12px 16px}
+#summary b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:12px}
+tr:last-child td{border-bottom:0}
+td small{display:block;color:var(--muted)}
+td.detail{white-space:normal;min-width:180px;color:var(--muted)}
+.state{font-weight:600}
+.state::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px}
+.up{color:var(--up)}.slow{color:var(--slow)}.down{color:var(--down)}.idle{color:var(--idle)}
+.bars{display:flex;gap:2px;align-items:flex-end;height:28px;width:150px}
+.bars i{width:3px;background:currentColor;border-radius:1px}
+#log{list-style:none;margin:0;padding:4px 14px;max-height:260px;overflow:auto}
+#log li{padding:5px 0;border-bottom:1px solid var(--line)}
+#log li:last-child{border:0}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Server health</h1>
+      <p id="updated" role="status">Loading configuration…</p>
+    </div>
+    <div class="tools">
+      <label for="interval">Refresh every</label>
+      <select id="interval">
+        <option value="10">10 s</option>
+        <option value="30" selected>30 s</option>
+        <option value="60">1 min</option>
+        <option value="300">5 min</option>
+        <option value="0">Off</option>
+      </select>
+      <button id="now" type="button">Check now</button>
+    </div>
+  </header>
+
+  <section id="summary" class="box" aria-label="Summary"></section>
+
+  <div class="box scroll">
+    <table>
+      <thead><tr><th>Server</th><th>Status</th><th>Ping</th><th>Average</th><th>History (last 30)</th><th>Uptime</th><th>Last check</th><th>Details</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p>Ping is the HTTP response time of /v1/healthz/ measured from this browser. Slow means over 1.5 s. History and uptime reset when the page reloads.</p>
+
+  <h2>Status changes</h2>
+  <div class="box"><ul id="log"><li>No changes yet.</li></ul></div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var PATH = '/v1/healthz/', SLOW_MS = 1500, TIMEOUT_MS = 60000, KEEP = 30;
+  var LABEL = { up: 'Online', slow: 'Slow', down: 'Down', idle: 'Checking' };
+  var servers = [], timer = null, logEmpty = true;
+  function $(id) { return document.getElementById(id); }
+  function el(tag, text, cls) {
+    var n = document.createElement(tag);
+    if (text != null) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  }
+  function time() { return new Date().toLocaleTimeString('en-GB'); }
+
+  function setup() {
+    var c = window.YAAD || {};
+    var list = (c.apiServers || []).length ? c.apiServers : [c.apiBase || location.origin];
+    servers = list.map(function (url, i) {
+      url = String(url).replace(/\/$/, '');
+      return { url: url, name: 'Server ' + (i + 1), state: 'idle', ping: null, history: [], total: 0, ok: 0, busy: false, checked: '', detail: '', lastDown: '' };
+    });
+  }
+
+  async function probe(url) {
+    var ctrl = new AbortController(), t = setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS);
+    var start = performance.now();
+    function ms() { return Math.round(performance.now() - start); }
+    try {
+      var res = await fetch(url + PATH, { cache: 'no-store', signal: ctrl.signal });
+      var took = ms(), data = null;
+      try { data = await res.json(); } catch (e) {}
+      if (!res.ok) return { state: 'down', ping: took, detail: 'HTTP ' + res.status };
+      if (!data || data.status !== 'ok') return { state: 'down', ping: took, detail: 'Unexpected response body' };
+      return { state: took > SLOW_MS ? 'slow' : 'up', ping: took, detail: 'service: ' + data.service };
+    } catch (e) {
+      if (ctrl.signal.aborted) return { state: 'down', ping: null, detail: 'No response in ' + TIMEOUT_MS / 1000 + ' s' };
+      // Tell "unreachable" apart from "answers, but the browser may not read it".
+      try {
+        await fetch(url + PATH, { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal });
+        return { state: 'down', ping: null, detail: 'Responds, but unreadable: CORS block or proxy error page' };
+      } catch (x) {
+        return { state: 'down', ping: null, detail: 'Cannot connect' };
+      }
+    } finally {
+      clearTimeout(t);
+    }
+  }
+
+  async function check(s) {
+    if (s.busy) return;
+    s.busy = true;
+    // A sleeping host can take a while; say so instead of showing a stale status.
+    var waiting = setTimeout(function () { s.detail = 'Waiting for a response (server may be waking up)'; render(); }, 5000);
+    var r = await probe(s.url);
+    clearTimeout(waiting);
+    var was = s.state, isDown = r.state === 'down';
+    if (isDown !== (was === 'down') && !(was === 'idle' && !isDown)) addLog(s, isDown ? 'went down (' + r.detail + ')' : 'is back online', isDown ? 'down' : 'up');
+    s.busy = false;
+    s.state = r.state; s.ping = r.ping; s.detail = r.detail; s.checked = time();
+    if (isDown) s.lastDown = s.checked; else s.ok++;
+    s.total++;
+    s.history.push(r);
+    if (s.history.length > KEEP) s.history.shift();
+    render();
+  }
+
+  function addLog(s, text, cls) {
+    if (logEmpty) { $('log').textContent = ''; logEmpty = false; }
+    $('log').prepend(el('li', time() + '  ' + s.name + ' ' + text, cls));
+    while ($('log').children.length > 100) $('log').lastChild.remove();
+  }
+
+  function render() {
+    var count = { up: 0, slow: 0, down: 0, idle: 0 }, pings = [];
+    $('rows').textContent = '';
+    servers.forEach(function (s) {
+      count[s.state]++;
+      if (s.state === 'up' || s.state === 'slow') pings.push(s.ping);
+      var tr = el('tr');
+      var name = el('td', s.name); name.appendChild(el('small', s.url.replace(/^https?:\/\//, '')));
+      var bars = el('div', null, 'bars');
+      var good = s.history.filter(function (h) { return h.state !== 'down'; }).map(function (h) { return h.ping; });
+      var max = Math.max.apply(null, good.concat(100));
+      s.history.forEach(function (h) {
+        var b = el('i', null, h.state);
+        b.style.height = (h.state === 'down' ? 100 : Math.max(12, h.ping / max * 100)) + '%';
+        b.title = h.state === 'down' ? h.detail : h.ping + ' ms';
+        bars.appendChild(b);
+      });
+      var hist = el('td'); hist.appendChild(bars);
+      var detail = el('td', s.detail, 'detail');
+      if (s.lastDown && s.state !== 'down') detail.appendChild(el('small', 'Last down at ' + s.lastDown));
+      tr.append(name,
+        el('td', LABEL[s.state], 'state ' + s.state),
+        el('td', s.ping == null ? '–' : s.ping + ' ms'),
+        el('td', average(good)),
+        hist,
+        el('td', s.total ? (s.ok / s.total * 100).toFixed(1) + '%' : '–'),
+        el('td', s.checked || '–'),
+        detail);
+      $('rows').appendChild(tr);
+    });
+    $('summary').textContent = '';
+    [['Total servers', servers.length, ''], ['Online', count.up + count.slow, 'up'], ['Slow', count.slow, count.slow ? 'slow' : ''],
+     ['Down', count.down, count.down ? 'down' : ''], ['Average ping', average(pings), '']].forEach(function (c) {
+      var d = el('div', c[0]); d.appendChild(el('b', c[1], c[2])); $('summary').appendChild(d);
+    });
+    document.title = (count.down ? '(' + count.down + ' down) ' : '') + 'Server health · Yaad admin';
+    $('updated').textContent = count.idle ? 'Checking servers…' : count.down ? count.down + ' of ' + servers.length + ' servers down' : 'All servers online';
+  }
+
+  function average(list) {
+    return list.length ? Math.round(list.reduce(function (a, b) { return a + b; }, 0) / list.length) + ' ms' : '–';
+  }
+
+  function checkAll() { servers.forEach(check); }
+  function schedule() {
+    clearInterval(timer);
+    var sec = Number($('interval').value);
+    if (sec) timer = setInterval(checkAll, sec * 1000);
+  }
+
+  // Always load a fresh config.js, so added or removed servers show up after a reload.
+  var script = document.createElement('script');
+  script.src = 'assets/config.js?t=' + Date.now();
+  script.onload = function () {
+    setup(); render(); checkAll(); schedule();
+    $('interval').addEventListener('change', schedule);
+    $('now').addEventListener('click', checkAll);
+  };
+  script.onerror = function () { $('updated').textContent = 'Could not load assets/config.js. Check that the file exists, then reload.'; };
+  document.head.appendChild(script);
+})();
+</script>
+</body>
+</html>
