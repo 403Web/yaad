@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.yaadsofre.app",
+      "sha256_cert_fingerprints": ["89:D8:B9:BB:95:0A:BF:FD:1C:77:AC:A3:F0:7A:D8:89:10:D3:2F:E0:CF:3E:17:1E:A5:A1:15:12:39:6B:13:15"]
+    }
+  }
+]
